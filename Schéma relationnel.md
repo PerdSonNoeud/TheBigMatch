@@ -23,6 +23,20 @@ erDiagram
         string ville
         string pays
         string email
+        int id description
+    }
+
+    DESCRIPTION {
+        string id PK
+        string id_utilisateur FK
+        string poids
+        string taille
+        string couleur_yeux
+        string couleur_cheveux
+        string type_cheveux
+        string type_peau
+        string corpulence
+        string hobbies
     }
     
     INTERACTION {
