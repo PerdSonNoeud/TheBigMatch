@@ -1,5 +1,0 @@
-Utilisateur(id_utilisateur, pseudo, ville, pays, genre, orientation, taille, poids, couleur_yeux, date_inscription, est_abonne)
-
-Evenement(id_evenement, titre, description, date_debut, date_fin, prix, id_lieu → Lieu)
-
-Lieu(id_lieu, nom, adresse, ville, pays, type)
