@@ -5,14 +5,12 @@ erDiagram
     UTILISATEUR }o--o{ UTILISATEUR : match
     UTILISATEUR ||--o{ PARTICIPATION : participe_à
     UTILISATEUR ||--o{ INTERET : est_intéressé_par
-    UTILISATEUR ||--o{ PROFIL_SOCIAL : possède
     EVENEMENT }|--|| LIEU : se_déroule_à
     EVENEMENT ||--o{ PARTICIPATION : a
     EVENEMENT ||--o{ INTERET : suscite
     EVENEMENT }o--o{ TAG : est_tagué_avec
     UTILISATEUR }o--o{ TAG : est_tagué_avec
     LIEU }o--o{ TAG : est_tagué_avec
-    PROFIL_SOCIAL ||--o{ ACTIVITE : contient
     
     UTILISATEUR {
         string id PK
@@ -89,6 +87,14 @@ erDiagram
         string type
         date date_activite
         string contenu
+    }
+
+    HISTORIQUE {
+        string id PK
+        string id_utilisateur FK
+        string id_evenement FK
+        date date_interaction
+        string type_interaction "like/nope"
     }
 
 ```
