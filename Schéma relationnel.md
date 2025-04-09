@@ -83,13 +83,6 @@ erDiagram
         date date_interet
     }
     
-    PROFIL_SOCIAL {
-        string id PK
-        string id_utilisateur FK
-        string reseau
-        string identifiant
-    }
-    
     ACTIVITE {
         string id PK
         string id_profil FK
