@@ -5,12 +5,17 @@ erDiagram
     UTILISATEUR }o--o{ UTILISATEUR : match
     UTILISATEUR ||--o{ PARTICIPATION : participe_à
     UTILISATEUR ||--o{ INTERET : est_intéressé_par
+    UTILISATEUR ||--|| DESCRIPTION : possède
+    UTILISATEUR ||--o{ PROFIL_RESEAU : lié_à
     EVENEMENT }|--|| LIEU : se_déroule_à
     EVENEMENT ||--o{ PARTICIPATION : a
     EVENEMENT ||--o{ INTERET : suscite
     EVENEMENT }o--o{ TAG : est_tagué_avec
     UTILISATEUR }o--o{ TAG : est_tagué_avec
     LIEU }o--o{ TAG : est_tagué_avec
+    PROFIL_RESEAU ||--o{ ACTIVITE : contient
+    PROFIL_RESEAU }|--|| RESEAU_SOCIAL : appartient_à
+    UTILISATEUR ||--o{ ABONNEMENT : souscrit
     
     UTILISATEUR {
         string id PK
@@ -21,7 +26,6 @@ erDiagram
         string ville
         string pays
         string email
-        int id description
     }
 
     DESCRIPTION {
@@ -43,7 +47,7 @@ erDiagram
         string id_cible FK
         string type "like/nope"
         date date_interaction
-        boolean annule
+        boolean annule "null pour non-abonnés"
     }
     
     EVENEMENT {
@@ -54,11 +58,13 @@ erDiagram
         date date_fin
         float prix
         string id_createur FK
+        string id_lieu FK
     }
     
     LIEU {
         string id PK
         string nom
+        string adresse
         string ville
         string pays
         string type
@@ -67,6 +73,7 @@ erDiagram
     TAG {
         string id PK
         string libelle
+        string categorie
     }
     
     PARTICIPATION {
@@ -81,20 +88,28 @@ erDiagram
         date date_interet
     }
     
+    RESEAU_SOCIAL {
+        string id PK
+        string id_utilisateur FK
+        string nom 
+    }
+    
     ACTIVITE {
         string id PK
         string id_profil FK
-        string type
+        string type_activite
         date date_activite
         string contenu
+        string url_reference
     }
-
-    HISTORIQUE {
+    
+    ABONNEMENT {
         string id PK
         string id_utilisateur FK
-        string id_evenement FK
-        date date_interaction
-        string type_interaction "like/nope"
+        string type_abonnement
+        date date_debut
+        date date_fin
+        float prix
     }
 
 ```
