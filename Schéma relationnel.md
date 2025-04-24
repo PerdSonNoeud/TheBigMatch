@@ -66,8 +66,8 @@ erDiagram
     DESCRIPTION {
         string id PK "Identifiant unique"
         string id_utilisateur FK "Référence utilisateur"
-        string poids "Poids en kg"
-        string taille "Taille en cm"
+        float poids "Poids en kg"
+        float taille "Taille en cm"
         string couleur_yeux "Couleur des yeux"
         string couleur_cheveux "Couleur des cheveux"
         string type_cheveux "Type de cheveux"
