@@ -53,7 +53,7 @@ erDiagram
     
     %% Définition des entités avec couleurs
     UTILISATEUR {
-        string id PK "Identifiant unique"
+        int id PK "Identifiant unique"
         string pseudo "Nom d'utilisateur"
         date date_naissance "Date de naissance"
         string genre "Genre" 
@@ -64,8 +64,8 @@ erDiagram
     }
 
     DESCRIPTION {
-        string id PK "Identifiant unique"
-        string id_utilisateur FK "Référence utilisateur"
+        int id PK "Identifiant unique"
+        int id_utilisateur FK "Référence utilisateur"
         float poids "Poids en kg"
         float taille "Taille en cm"
         string couleur_yeux "Couleur des yeux"
@@ -77,28 +77,28 @@ erDiagram
     }
     
     INTERACTION {
-        string id PK "Identifiant unique"
-        string id_source FK "Utilisateur initiant l'interaction"
-        string id_cible FK "Utilisateur ciblé"
+        int id PK "Identifiant unique"
+        int id_source FK "Utilisateur initiant l'interaction"
+        int id_cible FK "Utilisateur ciblé"
         string type "like/nope"
         date date_interaction "Date et heure de l'interaction"
         boolean annule "null pour non-abonnés"
     }
     
     EVENEMENT {
-        string id PK "Identifiant unique"
+        int id PK "Identifiant unique"
         string titre "Titre de l'événement"
         string description "Description détaillée"
         date date_debut "Date et heure de début"
         date date_fin "Date et heure de fin"
         float prix "Prix de participation"
-        string id_createur FK "Créateur de l'événement"
-        string id_lieu FK "Lieu de l'événement"
-        string source_evenement "Réseau social d'origine"
+        int id_createur FK "Créateur de l'événement"
+        int id_lieu FK "Lieu de l'événement"
+        int source_evenement FK "Réseau social d'origine"
     }
     
     LIEU {
-        string id PK "Identifiant unique"
+        int id PK "Identifiant unique"
         string nom "Nom du lieu"
         string adresse "Adresse"
         string ville "Ville"
@@ -109,42 +109,42 @@ erDiagram
     }
     
     TAG {
-        string id PK "Identifiant unique"
+        int id PK "Identifiant unique"
         string libelle "Texte du tag"
         string categorie "Catégorie du tag"
         string sous_categorie "Sous-catégorie du tag"
     }
     
     PARTICIPATION {
-        string id_utilisateur FK "Référence utilisateur"
-        string id_evenement FK "Référence événement"
+        int id_utilisateur FK "Référence utilisateur"
+        int id_evenement FK "Référence événement"
         date date_inscription "Date d'inscription"
     }
     
     INTERET {
-        string id_utilisateur FK "Référence utilisateur"
-        string id_evenement FK "Référence événement"
+        int id_utilisateur FK "Référence utilisateur"
+        int id_evenement FK "Référence événement"
         date date_interet "Date de manifestation d'intérêt"
     }
     
     RESEAU_SOCIAL {
-        string id PK "Identifiant unique"
+        int id PK "Identifiant unique"
         string nom "Nom du réseau social"
         string type "Type de réseau"
     }
     
     PROFIL_RESEAU {
-        string id PK "Identifiant unique"
-        string id_utilisateur FK "Référence utilisateur"
-        string id_reseau FK "Référence réseau social"
+        int id PK "Identifiant unique"
+        int id_utilisateur FK "Référence utilisateur"
+        int id_reseau FK "Référence réseau social"
         string identifiant "Identifiant sur le réseau"
         date date_creation "Date de création du profil"
         string url_profil "URL du profil"
     }
     
     ACTIVITE {
-        string id PK "Identifiant unique"
-        string id_profil FK "Référence profil réseau"
+        int id PK "Identifiant unique"
+        int id_profil FK "Référence profil réseau"
         string type_activite "Type d'activité"
         date date_activite "Date de l'activité"
         string contenu "Contenu de l'activité"
@@ -152,8 +152,8 @@ erDiagram
     }
     
     ABONNEMENT {
-        string id PK "Identifiant unique"
-        string id_utilisateur FK "Référence utilisateur"
+        int id PK "Identifiant unique"
+        int id_utilisateur FK "Référence utilisateur"
         string type_abonnement "Type d'abonnement"
         date date_debut "Date de début"
         date date_fin "Date de fin"
@@ -162,9 +162,9 @@ erDiagram
     }
     
     RECOMMANDATION {
-        string id PK "Identifiant unique"
-        string id_utilisateur FK "Utilisateur concerné"
-        string id_cible FK "Événement ou utilisateur recommandé"
+        int id PK "Identifiant unique"
+        int id_utilisateur FK "Utilisateur concerné"
+        int id_cible FK "Événement ou utilisateur recommandé"
         string type_recommandation "Événement ou profil"
         float score "Score de recommandation"
         date date_calcul "Date de calcul du score"
