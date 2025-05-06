@@ -3,12 +3,12 @@ import random
 from datetime import datetime, timedelta
 
 # Configuration
-NUM_ACTIVITIES = 100  # Number of activities to generate
-USER_IDS = range(1, 101)  # Assuming user IDs are from 1 to 100
+NUM_ACTIVITIES = 100  # Nombre de activités à générer
+USER_IDS = range(1, 101)  # IDs d'utilisateur de 1 à 100
 ACTIVITY_TYPES = ['Running', 'Swimming', 'Cycling', 'Yoga', 'Hiking', 'Dancing', 'Cooking', 'Reading', 'Gaming', 'Traveling', 
                     'Photography', 'Writing', 'Painting', 'Gardening', 'Fishing', 'Camping', 'Shopping', 'Volunteering']
 
-# Function to generate random activities
+# Fonction pour générer des activités aléatoires
 def generate_activities():
     activities = []
     for _ in range(NUM_ACTIVITIES):
@@ -22,7 +22,7 @@ def generate_activities():
     
     return activities
 
-# Write activities to CSV
+# Écrire les activités dans un fichier CSV
 def write_to_csv(activities):
     with open('../output/activities.csv', mode='w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)

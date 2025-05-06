@@ -1,101 +1,101 @@
 name,address,city,country,type,capacity,disponibility
-Colosseum,4 Chome-2-8 Shibakoen,Athens,Peru,Skyscraper,2435,False
-Great Wall of China,59th St to 110th St,Barcelona,Argentina,Gallery,1221,False
-Louvre Museum,3325 W Rim Dr,Beijing,Poland,Gallery,1831,False
-Christ the Redeemer,Rue de Rivoli,New York,Belgium,IslandWaterfall,498,False
-Eiffel Tower,Agra Fort,London,Austria,Canyon,7753,True
-Santorini,Liberty Island,Phoenix,France,Theater,5458,True
-Central Park,Westminster,San Francisco,Netherlands,Theater,7603,False
-Louvre Museum,Parque Nacional da Tijuca,London,Switzerland,Historical Site,9136,True
-Great Wall of China,Manhattan,Tokyo,Peru,IslandWaterfall,5617,False
-Pyramids of Giza,Westminster,Tokyo,Poland,Skyscraper,7681,True
-Mount Fuji,"Piazza del Colosseo, 1",Beijing,Australia,Park,8816,True
-Louvre Museum,1 Sheikh Mohammed bin Rashid Blvd,Dubai,UAE,Museum,9816,True
-Grand Canyon,Golden Gate Bridge,Santorini,Brazil,Canyon,9199,True
-Christ the Redeemer,Amesbury Down,Paris,Norway,Historical Site,2918,False
-Christ the Redeemer,Akrotiri,Beijing,Belgium,Historical Site,9906,False
-Niagara Falls,3325 W Rim Dr,Tokyo,Spain,Palace,8157,False
-Sydney Opera House,Westminster,Lima,Austria,Landmark,9006,True
-Pyramids of Giza,Amesbury Down,New York,Egypt,Bridge,5351,False
-Pyramids of Giza,Dionysiou Areopagitou 1,London,Ireland,Square,7158,False
-Taj Mahal,"Champ de Mars, 5 Avenue Anatole France",Cairo,Norway,Historical Site,6226,True
-Acropolis of Athens,"Champ de Mars, 5 Avenue Anatole France",Sydney,UK,Park,990,True
-Sagrada Familia,Bennelong Point,London,Norway,Monument,352,True
-Times Square,59th St to 110th St,New York,USA,Museum,853,False
-Acropolis of Athens,Fuji Five Lakes,Niagara Falls,Peru,Skyscraper,5498,True
-Pyramids of Giza,Golden Gate Bridge,Paris,Ireland,Museum,4144,True
-Times Square,Amesbury Down,Rome,Ireland,Fortress,3880,True
-Acropolis of Athens,Fuji Five Lakes,New York,Ireland,Canyon,9449,False
-Taj Mahal,Parque Nacional da Tijuca,Beijing,Italy,Monument,3651,True
-Louvre Museum,Giza Plateau,Rome,China,Square,2697,True
-Great Wall of China,"Piazza del Colosseo, 1",New York,Greece,Museum,6415,False
-Grand Canyon,Calle Sinchi Roca,Rome,Canada,Monument,3670,False
-Christ the Redeemer,Calle Sinchi Roca,Barcelona,Austria,Palace,9415,False
-Santorini,4 Chome-2-8 Shibakoen,Sydney,Sweden,Temple,5178,True
-Great Wall of China,"Carrer de Mallorca, 401",Santorini,Argentina,Palace,229,True
-Colosseum,Manhattan,New York,Spain,Palace,4766,False
-Central Park,Fuji Five Lakes,Cairo,Czech Republic,Square,503,False
-Stonehenge,Calle Sinchi Roca,London,Russia,Theater,2447,False
-Pyramids of Giza,"Piazza del Colosseo, 1",Rome,Czech Republic,Canyon,9068,True
-Niagara Falls,Giza Plateau,Tokyo,Germany,Theater,3452,True
-Grand Canyon,Dionysiou Areopagitou 1,Sydney,Germany,Gallery,4900,False
-Central Park,Thira,Tokyo,USA,Gallery,4783,False
-Santorini,"Champ de Mars, 5 Avenue Anatole France",New York,South Africa,Square,9031,True
-Stonehenge,Huairou District,Santorini,Greece,Monument,5776,False
-Great Wall of China,Giza Plateau,New York,India,Theater,3109,True
-Big Ben,Calle Sinchi Roca,Santorini,Austria,Historical Site,812,True
-Times Square,Amesbury Down,Beijing,UAE,IslandWaterfall,9935,True
-Taj Mahal,Fuji Five Lakes,Lima,India,Park,901,False
-Taj Mahal,1 Sheikh Mohammed bin Rashid Blvd,Barcelona,Norway,Square,6044,False
-Acropolis of Athens,Amesbury Down,Paris,China,Palace,9875,True
-Eiffel Tower,Amesbury Down,Cairo,Czech Republic,Gallery,8447,True
-Niagara Falls,"Carrer de Mallorca, 401",Cairo,Sweden,Theater,4500,False
-Machu Picchu,Golden Gate Bridge,Athens,USA,Fortress,4163,False
-Statue of Liberty,4 Chome-2-8 Shibakoen,San Francisco,Netherlands,Bridge,3764,True
-Sydney Opera House,Agra Fort,Paris,Russia,IslandWaterfall,1037,True
-Colosseum,Akrotiri,Barcelona,Russia,Park,5474,False
-Colosseum,Liberty Island,Niagara Falls,Poland,Park,8851,False
-Grand Canyon,1 Sheikh Mohammed bin Rashid Blvd,Cairo,Brazil,Park,738,False
-Mount Fuji,Agra Fort,Phoenix,Argentina,Museum,1640,True
-Pyramids of Giza,Thira,Dubai,Egypt,Monument,406,True
-Santorini,Rue de Rivoli,Phoenix,France,Museum,4167,True
-Eiffel Tower,1 Sheikh Mohammed bin Rashid Blvd,Athens,China,Palace,5631,True
-Times Square,4 Chome-2-8 Shibakoen,Tokyo,FinlandDenmark,Bridge,5214,False
-Christ the Redeemer,Akrotiri,Niagara Falls,Poland,Fortress,5494,True
-Christ the Redeemer,1 Sheikh Mohammed bin Rashid Blvd,Beijing,Poland,Park,5030,True
-Big Ben,"Piazza del Colosseo, 1",Lima,Peru,Theater,2314,True
-Golden Gate Bridge,Golden Gate Bridge,Tokyo,UAE,Landmark,8979,True
-Acropolis of Athens,Akrotiri,London,France,Skyscraper,5259,True
-Taj Mahal,Rue de Rivoli,Santorini,India,Landmark,3654,False
-Big Ben,Huairou District,Sydney,Poland,Museum,7423,False
-Tokyo Tower,Niagara Parkway,Barcelona,Egypt,Square,3305,True
-Niagara Falls,Dionysiou Areopagitou 1,Sydney,Norway,Landmark,7749,True
-Pyramids of Giza,Bennelong Point,Tokyo,Poland,Theater,1696,True
-Louvre Museum,Parque Nacional da Tijuca,San Francisco,Canada,Square,879,True
-Louvre Museum,Rue de Rivoli,Tokyo,Australia,Fortress,7790,True
-Grand Canyon,Calle Sinchi Roca,Sydney,Switzerland,Temple,7676,True
-Santorini,Manhattan,Rome,Sweden,Theater,1552,True
-Times Square,Giza Plateau,Barcelona,Japan,Canyon,2443,True
-Central Park,Rue de Rivoli,Sydney,Greece,Palace,3952,True
-Burj Khalifa,Rue de Rivoli,Phoenix,Poland,Bridge,3100,False
-Louvre Museum,4 Chome-2-8 Shibakoen,Cairo,Portugal,IslandWaterfall,5850,False
-Niagara Falls,"Champ de Mars, 5 Avenue Anatole France",Barcelona,Netherlands,Museum,1730,True
-Stonehenge,1 Sheikh Mohammed bin Rashid Blvd,Niagara Falls,France,Landmark,9769,True
-Taj Mahal,"Champ de Mars, 5 Avenue Anatole France",Niagara Falls,UK,Fortress,4948,True
-Central Park,Fuji Five Lakes,Dubai,Russia,Fortress,9574,False
-Golden Gate Bridge,"Piazza del Colosseo, 1",San Francisco,Netherlands,Fortress,1888,True
-Golden Gate Bridge,3325 W Rim Dr,Tokyo,Ireland,Monument,1915,False
-Eiffel Tower,"Carrer de Mallorca, 401",Lima,Germany,Palace,9128,False
-Stonehenge,Dionysiou Areopagitou 1,New York,FinlandDenmark,Gallery,1583,True
-Tokyo Tower,Akrotiri,Athens,China,IslandWaterfall,7386,False
-Santorini,"Carrer de Mallorca, 401",Rome,France,Gallery,8762,False
-Mount Fuji,Thira,Athens,China,Bridge,5477,True
-Grand Canyon,"Piazza del Colosseo, 1",Phoenix,Poland,Bridge,7729,False
-Louvre Museum,Liberty Island,Niagara Falls,Italy,Gallery,3641,True
-Sydney Opera House,Fuji Five Lakes,Dubai,South Africa,Temple,1901,False
-Big Ben,Golden Gate Bridge,Cairo,Greece,Landmark,8622,False
-Stonehenge,Giza Plateau,Cairo,Argentina,Monument,9776,True
-Taj Mahal,Parque Nacional da Tijuca,Dubai,Italy,Historical Site,3055,False
-Golden Gate Bridge,Agra Fort,Cairo,Canada,IslandWaterfall,9820,True
-Times Square,4 Chome-2-8 Shibakoen,Tokyo,Belgium,Fortress,8497,True
-Golden Gate Bridge,Thira,New York,Peru,Park,6597,False
+Taj Mahal,Bennelong Point,Cairo,Greece,Monument,1973,False
+Grand Canyon,Dionysiou Areopagitou 1,New York,South Africa,Temple,2984,False
+Colosseum,Golden Gate Bridge,Cairo,Greece,Historical Site,5917,False
+Golden Gate Bridge,4 Chome-2-8 Shibakoen,Beijing,Canada,Landmark,2671,True
+Statue of Liberty,Manhattan,Rome,Peru,Square,1398,False
+Sydney Opera House,Amesbury Down,Beijing,Mexico,IslandWaterfall,5783,False
+Stonehenge,Manhattan,San Francisco,USA,Theater,5366,True
+Machu Picchu,1 Sheikh Mohammed bin Rashid Blvd,Santorini,UK,Park,9681,True
+Niagara Falls,"Champ de Mars, 5 Avenue Anatole France",Athens,USA,Theater,5303,True
+Great Wall of China,"Champ de Mars, 5 Avenue Anatole France",Sydney,Canada,Canyon,5917,False
+Central Park,"Piazza del Colosseo, 1",Athens,Czech Republic,Bridge,4647,False
+Central Park,Thira,New York,Russia,Theater,3529,True
+Burj Khalifa,Rue de Rivoli,Rome,China,Historical Site,7282,True
+Christ the Redeemer,Fuji Five Lakes,Barcelona,Poland,Fortress,5301,True
+Santorini,3325 W Rim Dr,Athens,South Africa,Canyon,9185,True
+Machu Picchu,Giza Plateau,Rome,Australia,Skyscraper,7925,True
+Louvre Museum,Fuji Five Lakes,Barcelona,USA,Historical Site,1182,False
+Taj Mahal,Thira,Cairo,Austria,Skyscraper,1265,True
+Central Park,1 Sheikh Mohammed bin Rashid Blvd,Rome,Brazil,Temple,7835,True
+Burj Khalifa,1 Sheikh Mohammed bin Rashid Blvd,Tokyo,India,Canyon,2085,True
+Louvre Museum,Agra Fort,Paris,Austria,Square,6483,False
+Sydney Opera House,Giza Plateau,Niagara Falls,Peru,Gallery,9485,False
+Santorini,4 Chome-2-8 Shibakoen,Sydney,France,Palace,7528,True
+Golden Gate Bridge,Rue de Rivoli,Dubai,Ireland,IslandWaterfall,3471,False
+Niagara Falls,Liberty Island,Barcelona,Russia,Palace,6620,True
+Santorini,Liberty Island,Beijing,Belgium,Park,4047,False
+Burj Khalifa,59th St to 110th St,Beijing,Poland,Park,854,True
+Acropolis of Athens,"Champ de Mars, 5 Avenue Anatole France",Dubai,Germany,Park,7347,False
+Louvre Museum,Rue de Rivoli,Beijing,Czech Republic,Palace,5875,True
+Burj Khalifa,Huairou District,Paris,Portugal,Temple,108,False
+Golden Gate Bridge,Golden Gate Bridge,Tokyo,Norway,Park,4443,True
+Great Wall of China,Huairou District,Barcelona,Ireland,Park,1238,True
+Golden Gate Bridge,Rue de Rivoli,Niagara Falls,Netherlands,Landmark,4133,False
+Louvre Museum,Golden Gate Bridge,Tokyo,Mexico,Palace,3791,False
+Colosseum,Rue de Rivoli,London,Argentina,Theater,7933,False
+Central Park,Akrotiri,Rome,Japan,Square,7722,True
+Big Ben,"Piazza del Colosseo, 1",San Francisco,South Africa,IslandWaterfall,3767,False
+Times Square,Westminster,Dubai,Peru,IslandWaterfall,4915,True
+Sydney Opera House,Akrotiri,Barcelona,Russia,Canyon,1620,False
+Louvre Museum,Bennelong Point,Cairo,Greece,Bridge,1344,False
+Golden Gate Bridge,Rue de Rivoli,Phoenix,Spain,Canyon,8345,False
+Santorini,Bennelong Point,Tokyo,Argentina,Square,9243,True
+Machu Picchu,Westminster,Cairo,South Africa,Palace,920,False
+Tokyo Tower,Westminster,Beijing,China,IslandWaterfall,3363,False
+Eiffel Tower,Giza Plateau,London,Norway,Skyscraper,630,False
+Great Wall of China,Amesbury Down,New York,FinlandDenmark,Historical Site,8923,False
+Louvre Museum,Rue de Rivoli,Santorini,Brazil,Gallery,9424,False
+Tokyo Tower,Giza Plateau,Beijing,Netherlands,Gallery,7144,True
+Colosseum,Calle Sinchi Roca,London,Brazil,Skyscraper,8796,False
+Christ the Redeemer,Liberty Island,London,Argentina,Temple,7736,False
+Golden Gate Bridge,Thira,Tokyo,Netherlands,Museum,5573,False
+Grand Canyon,59th St to 110th St,Paris,Netherlands,Park,7496,False
+Acropolis of Athens,Manhattan,Cairo,Germany,IslandWaterfall,7370,False
+Stonehenge,Golden Gate Bridge,Beijing,India,Landmark,2315,True
+Stonehenge,Manhattan,Cairo,Japan,Gallery,9827,False
+Stonehenge,Huairou District,New York,Austria,Canyon,8768,False
+Santorini,Westminster,Phoenix,Argentina,IslandWaterfall,4629,True
+Tokyo Tower,Dionysiou Areopagitou 1,San Francisco,Canada,Theater,4589,True
+Grand Canyon,Golden Gate Bridge,New York,Ireland,Canyon,3572,True
+Burj Khalifa,"Champ de Mars, 5 Avenue Anatole France",Beijing,Spain,Temple,4117,False
+Big Ben,Amesbury Down,Tokyo,Argentina,Temple,4549,True
+Grand Canyon,Thira,Phoenix,Spain,Square,1655,True
+Central Park,1 Sheikh Mohammed bin Rashid Blvd,Niagara Falls,Portugal,Museum,492,True
+Grand Canyon,"Champ de Mars, 5 Avenue Anatole France",New York,Japan,Temple,3409,False
+Taj Mahal,Niagara Parkway,Tokyo,FinlandDenmark,Temple,238,True
+Taj Mahal,Amesbury Down,New York,Brazil,Historical Site,5209,True
+Burj Khalifa,Westminster,Athens,Sweden,Fortress,3704,False
+Golden Gate Bridge,59th St to 110th St,Barcelona,India,Palace,6515,False
+Great Wall of China,1 Sheikh Mohammed bin Rashid Blvd,Lima,USA,Theater,8141,False
+Taj Mahal,Thira,New York,Peru,Landmark,6647,False
+Big Ben,4 Chome-2-8 Shibakoen,Athens,Norway,Landmark,5428,True
+Big Ben,"Carrer de Mallorca, 401",Beijing,Peru,IslandWaterfall,5213,True
+Acropolis of Athens,Akrotiri,Beijing,Peru,Historical Site,7240,True
+Golden Gate Bridge,Thira,Dubai,UAE,Square,2309,False
+Central Park,Giza Plateau,Tokyo,Norway,Theater,8002,False
+Golden Gate Bridge,Westminster,New York,Switzerland,Square,7161,False
+Louvre Museum,Giza Plateau,New York,Brazil,IslandWaterfall,1971,True
+Golden Gate Bridge,4 Chome-2-8 Shibakoen,Santorini,Netherlands,Skyscraper,8218,False
+Big Ben,"Piazza del Colosseo, 1",New York,South Africa,Fortress,3154,False
+Niagara Falls,Manhattan,Rome,UK,Gallery,4612,False
+Mount Fuji,Bennelong Point,New York,China,Fortress,8901,False
+Times Square,Niagara Parkway,Cairo,Russia,Square,2356,True
+Machu Picchu,"Carrer de Mallorca, 401",Dubai,China,Temple,8289,False
+Stonehenge,Agra Fort,Niagara Falls,Switzerland,Bridge,8001,True
+Santorini,"Piazza del Colosseo, 1",Rome,Japan,Museum,2098,False
+Grand Canyon,59th St to 110th St,Tokyo,Russia,Canyon,4698,False
+Great Wall of China,Akrotiri,Phoenix,Germany,Landmark,8498,True
+Big Ben,Dionysiou Areopagitou 1,Lima,USA,Museum,1025,True
+Colosseum,Giza Plateau,Beijing,Argentina,Park,5238,True
+Times Square,Parque Nacional da Tijuca,Niagara Falls,Egypt,Historical Site,8885,False
+Taj Mahal,3325 W Rim Dr,Barcelona,Netherlands,Square,6144,False
+Statue of Liberty,1 Sheikh Mohammed bin Rashid Blvd,Lima,Portugal,Palace,3006,True
+Great Wall of China,"Carrer de Mallorca, 401",Beijing,Belgium,Palace,5033,False
+Stonehenge,Giza Plateau,Barcelona,Peru,Bridge,4515,False
+Tokyo Tower,Giza Plateau,Sydney,Peru,Palace,9553,True
+Sagrada Familia,4 Chome-2-8 Shibakoen,Tokyo,China,Landmark,2917,True
+Great Wall of China,Agra Fort,Barcelona,UAE,Monument,7694,False
+Sydney Opera House,Niagara Parkway,Tokyo,Brazil,IslandWaterfall,5485,True
+Acropolis of Athens,Manhattan,San Francisco,Poland,Palace,7386,False
+Great Wall of China,Rue de Rivoli,Niagara Falls,Czech Republic,Historical Site,3537,False

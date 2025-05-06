@@ -10,12 +10,23 @@ EVENT_IDS = range(1, 101)  # Assuming event IDs are from 1 to 100
 # Function to generate random interests
 def generate_interests():
     interests = []
-    for _ in range(NUM_INTERESTS):
-        u_id = random.choice(USER_IDS)
-        ev_id = random.choice(EVENT_IDS)
-        int_date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    interest_pairs = set()  # Track unique user-event pairs
+    
+    count = 0
+    max_attempts = NUM_INTERESTS * 10  # Avoid infinite loop
+    attempts = 0
+    
+    while count < NUM_INTERESTS and attempts < max_attempts:
+        attempts += 1
+        u_id = random.choice(list(USER_IDS))
+        ev_id = random.choice(list(EVENT_IDS))
         
-        interests.append([u_id, ev_id, int_date])
+        # Check if this combination already exists
+        if (u_id, ev_id) not in interest_pairs:
+            interest_pairs.add((u_id, ev_id))
+            int_date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            interests.append([u_id, ev_id, int_date])
+            count += 1
     
     return interests
 

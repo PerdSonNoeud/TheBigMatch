@@ -24,18 +24,18 @@ def generate_tags(num_tags):
         {"tag_name": "Lifestyle", "category": "Theme", "subcategory": "Living"},
         {"tag_name": "Community", "category": "Activity", "subcategory": "Social"},
     ]
-
-    generated_tags = random.sample(tags, min(num_tags, len(tags)))
-    return generated_tags
+    
+    # Use all tags rather than sampling
+    return tags[:num_tags]
 
 def write_tags_to_csv(tags, filename):
     with open(filename, mode='w', newline='', encoding='utf-8') as file:
-        writer = csv.DictWriter(file, fieldnames=["tag_name", "category", "subcategory"])
-        writer.writeheader()
+        writer = csv.writer(file)
+        writer.writerow(['tag_name', 'tag_category', 'tag_subcategory'])  # Match database column names
         for tag in tags:
-            writer.writerow(tag)
+            writer.writerow([tag["tag_name"], tag["category"], tag["subcategory"]])
 
 if __name__ == "__main__":
-    num_tags = 10  # Specify the number of tags to generate
+    num_tags = 20  # Increase to 20 tags to match references in other tables
     tags = generate_tags(num_tags)
-    write_tags_to_csv(tags, '../output/tags.csv')  # Output to tags.csv
+    write_tags_to_csv(tags, '../output/tags.csv')
