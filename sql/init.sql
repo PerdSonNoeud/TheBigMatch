@@ -16,13 +16,17 @@ DROP TABLE IF EXISTS events CASCADE;
 DROP TABLE IF EXISTS places CASCADE;
 DROP TABLE IF EXISTS social_media CASCADE;
 DROP TABLE IF EXISTS users CASCADE;
+DROP TABLE IF EXISTS user_tags CASCADE;
+DROP TABLE IF EXISTS place_tags CASCADE;
+DROP TABLE IF EXISTS event_tags CASCADE;
+DROP TABLE IF EXISTS user_matches CASCADE;
 
 -- Create the users table.
 CREATE TABLE users (
     u_id SERIAL PRIMARY KEY,
     username VARCHAR(50) UNIQUE NOT NULL,
     birthdate DATE NOT NULL,
-    gender VARCHAR(10) NOT NULL,
+    gender VARCHAR(15) NOT NULL,
     orientation VARCHAR(10) NOT NULL,
     city VARCHAR(50) NOT NULL,
     country VARCHAR(50) NOT NULL,
@@ -83,7 +87,8 @@ CREATE TABLE events (
 CREATE TABLE recommandations (
     rec_id SERIAL PRIMARY KEY,
     u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
-    ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
+    rec_target_type VARCHAR(20) NOT NULL, -- soit un user ou un event
+    rec_target_id INT NOT NULL, -- soit u_id ou ev_id
     rec_type VARCHAR(20) NOT NULL,
     rec_score FLOAT NOT NULL,
     rec_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
@@ -109,8 +114,8 @@ CREATE TABLE participations (
 -- Create the interactions table.
 CREATE TABLE interactions (
     int_id SERIAL PRIMARY KEY,
-    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
-    ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
+    u_id_source INT REFERENCES users(u_id) ON DELETE CASCADE,
+    u_id_target INT REFERENCES users(u_id) ON DELETE CASCADE,
     int_type VARCHAR(20) NOT NULL,
     int_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     int_cancelled BOOLEAN DEFAULT NULL
@@ -150,4 +155,38 @@ CREATE TABLE tags (
     tag_category VARCHAR(50) NOT NULL,
     tag_subcategory VARCHAR(50) NOT NULL
 );
+
+-- Create the user_tags table 
+CREATE TABLE user_tags (
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
+    PRIMARY KEY (u_id, tag_id),
+    ut_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Create the place_tags
+CREATE TABLE place_tags (
+    pl_id INT REFERENCES places(pl_id) ON DELETE CASCADE,
+    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
+    PRIMARY KEY (pl_id, tag_id),
+    pt_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Create the event_tags table.
+CREATE TABLE event_tags (
+    ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
+    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
+    PRIMARY KEY (ev_id, tag_id),
+    et_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Create the user_matches table.
+CREATE TABLE user_matches (
+    u_id1 INT REFERENCES users(u_id) ON DELETE CASCADE,
+    u_id2 INT REFERENCES users(u_id) ON DELETE CASCADE,
+    match_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    match_status VARCHAR(20) DEFAULT 'active' NOT NULL,
+    PRIMARY KEY (u_id1, u_id2)
+);
+
 
