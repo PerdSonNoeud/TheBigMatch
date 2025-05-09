@@ -50,7 +50,7 @@ Projet de base de données pour le cours de Base de données du semestre 6 de la
 6. Générez des données aléatoires
 
     ```bash
-    python3 run_all_generator.py
+    python3 run_all_generators.py
     ```
 
 7. Insérez les données dans la base de données
