@@ -32,7 +32,7 @@ Projet de base de données pour le cours de Base de données du semestre 6 de la
 3. Installez les dépendances Python
 
     ```bash
-    pip install faker random csv
+    pip install -r ./requirements.txt
     ```
 
 4. Créez une base de données
