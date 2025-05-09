@@ -15,7 +15,7 @@ Projet de base de données pour le cours de Base de données du semestre 6 de la
 
 - PostgreSQL (v12 ou supérieur)
 - Python (v3.6 ou supérieur) pour l'exécution de scripts Python
-- Modules Python: faker, random, csv
+- Modules Python: faker
 
 ## 🔧 Installation
 
