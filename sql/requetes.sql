@@ -10,12 +10,10 @@ JOIN tags t ON et.tag_id = t.tag_id
 ORDER BY e.ev_title;
 
 -- 2. Une auto jointure ou jointure réflexive --
--- Cette requête trouve des paires d'utilisateurs qui ont des tags communs --
-SELECT u1.username AS utilisateur1, u2.username AS utilisateur2, COUNT(ut1.tag_id) AS tags_communs
+-- Cette requête trouve tous les couples d'utilisateurs qui habitent dans la même ville --
+SELECT u1.u_id AS user1_id, u1.username AS user1_name, 
+       u2.u_id AS user2_id, u2.username AS user2_name,
+       u1.city AS shared_city
 FROM users u1
-JOIN user_tags ut1 ON u1.u_id = ut1.u_id
-JOIN user_tags ut2 ON ut1.tag_id = ut2.tag_id AND ut1.u_id < ut2.u_id
-JOIN users u2 ON u2.u_id = ut2.u_id
-GROUP BY u1.username, u2.username
-HAVING COUNT(ut1.tag_id) > 2
-ORDER BY tags_communs DESC;
+JOIN users u2 ON u1.city = u2.city AND u1.u_id < u2.u_id
+ORDER BY u1.city, u1.username, u2.username;
