@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+\lstset{
+    language=SQL,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    captionpos=b,
+    frame=single,
+    backgroundcolor=\color{gray!10}
+}
+
+\title{\textbf{Projet Base de Données : BigMatch\\
+Système de Recommandation pour Application de Rencontres}}
+\author{Cristophe Jin \& Mathéo Piget\\
+Licence 3 Informatique - Université Paris Cité}
+\date{Semestre 6 - 2025}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Ce rapport présente la conception et l'implémentation d'une base de données pour "BigMatch", une application de rencontres moderne qui utilise les données d'activité des utilisateurs sur les réseaux sociaux pour générer des recommandations personnalisées d'événements et de profils.
+
+L'objectif principal est de créer un système capable de stocker et traiter des informations complexes sur les utilisateurs, leurs interactions, leurs intérêts et leurs activités pour proposer des recommandations pertinentes basées sur des algorithmes de matching sophistiqués.
+
+\section{Modèle Entité-Relation}
+
+\subsection{Entités Principales}
+
+Notre modèle conceptuel s'articule autour de plusieurs entités principales :
+
+\begin{itemize}
+    \item \textbf{UTILISATEUR} : Représente les profils utilisateurs avec leurs informations personnelles (nom d'utilisateur, date de naissance, genre, orientation, localisation)
+    \item \textbf{ÉVÉNEMENT} : Événements disponibles sur la plateforme avec leurs détails (titre, description, dates, prix, créateur)
+    \item \textbf{LIEU} : Lieux où se déroulent les événements (nom, adresse, capacité, disponibilité)
+    \item \textbf{TAG} : Système de tags hiérarchique pour catégoriser utilisateurs, événements et lieux
+    \item \textbf{RECOMMANDATION} : Suggestions générées par le système pour les utilisateurs
+\end{itemize}
+
+\subsection{Relations Clés}
+
+Les relations principales incluent :
+
+\begin{itemize}
+    \item \textbf{MATCH} : Relation many-to-many entre utilisateurs pour les correspondances
+    \item \textbf{PARTICIPATION} : Participation des utilisateurs aux événements
+    \item \textbf{INTÉRÊT} : Expression d'intérêt pour des événements sans participation
+    \item \textbf{INTERACTION} : Actions entre utilisateurs (like, dislike, commentaire)
+    \item \textbf{PROFIL\_RÉSEAU} : Liens vers les profils de réseaux sociaux externes
+\end{itemize}
+
+\section{Schéma Relationnel}
+
+\subsection{Tables Principales}
+
+\subsubsection{Table USERS}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE users (
+    u_id SERIAL PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    birthdate DATE NOT NULL,
+    gender VARCHAR(15) NOT NULL,
+    orientation VARCHAR(10) NOT NULL,
+    city VARCHAR(50) NOT NULL,
+    country VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+\end{lstlisting}
+
+\subsubsection{Table EVENTS}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE events (
+    ev_id SERIAL PRIMARY KEY,
+    ev_title VARCHAR(100) NOT NULL,
+    ev_description TEXT NOT NULL,
+    ev_start TIMESTAMP NOT NULL,
+    ev_end TIMESTAMP NOT NULL,
+    ev_price FLOAT NOT NULL,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    pl_id INT REFERENCES places(pl_id) ON DELETE CASCADE,
+    ev_source VARCHAR(50) NOT NULL
+);
+\end{lstlisting}
+
+\subsubsection{Table RECOMMANDATIONS}
+\begin{lstlisting}[language=SQL]
+CREATE TABLE recommandations (
+    rec_id SERIAL PRIMARY KEY,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    rec_target_type VARCHAR(20) NOT NULL,
+    rec_target_id INT NOT NULL,
+    rec_type VARCHAR(20) NOT NULL,
+    rec_score FLOAT NOT NULL,
+    rec_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    rec_reason TEXT NOT NULL
+);
+\end{lstlisting}
+
+\subsection{Tables de Relations}
+
+Le système utilise plusieurs tables de jonction pour gérer les relations many-to-many :
+
+\begin{itemize}
+    \item \textbf{user\_tags} : Association utilisateurs-tags
+    \item \textbf{event\_tags} : Association événements-tags  
+    \item \textbf{place\_tags} : Association lieux-tags
+    \item \textbf{user\_matches} : Correspondances entre utilisateurs
+    \item \textbf{participations} : Participation aux événements
+    \item \textbf{interests} : Expressions d'intérêt
+\end{itemize}
+
+\section{Choix de Modélisation}
+
+\subsection{Normalisation}
+
+La base de données respecte la 3ème forme normale (3NF) :
+\begin{itemize}
+    \item Élimination de la redondance par séparation des entités
+    \item Clés primaires automatiques (SERIAL) pour garantir l'unicité
+    \item Contraintes de clés étrangères pour maintenir l'intégrité référentielle
+\end{itemize}
+
+\subsection{Flexibilité du Système de Tags}
+
+Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
+\begin{itemize}
+    \item Le filtrage et la recherche
+    \item L'algorithme de recommandation basé sur les affinités
+    \item L'extension future du système de catégorisation
+\end{itemize}
+
+\subsection{Gestion des Recommandations}
+
+La table \texttt{recommandations} utilise un design générique avec :
+\begin{itemize}
+    \item \texttt{rec\_target\_type} : Type de cible (user/event)
+    \item \texttt{rec\_target\_id} : ID de la cible recommandée
+    \item \texttt{rec\_score} : Score de pertinence (0-10)
+    \item \texttt{rec\_reason} : Justification textuelle de la recommandation
+\end{itemize}
+
+\section{Limitations et Contraintes}
+
+\subsection{Limitations Techniques}
+
+\begin{itemize}
+    \item \textbf{Scalabilité} : Le modèle actuel pourrait nécessiter des optimisations pour de très gros volumes
+    \item \textbf{Temps réel} : Les recommandations sont calculées de façon statique, pas en temps réel
+    \item \textbf{Historique} : Pas de versioning des données utilisateur ou des préférences
+\end{itemize}
+
+\subsection{Contraintes Métier}
+
+\begin{itemize}
+    \item \textbf{Vie privée} : Le modèle stocke des données sensibles nécessitant une protection RGPD
+    \item \textbf{Géolocalisation} : Système de localisation simplifié (ville/pays) sans coordonnées précises
+    \item \textbf{Modération} : Absence de système de modération automatique du contenu
+\end{itemize}
+
+\section{Requêtes Implémentées}
+
+\subsection{Requête Multi-Tables}
+
+Cette requête illustre les jointures complexes en récupérant les événements avec leurs lieux et tags :
+
+\begin{lstlisting}[language=SQL]
+SELECT e.ev_id, e.ev_title, p.pl_name, p.pl_city, 
+       t.tag_name, t.tag_category
+FROM events e
+JOIN places p ON e.pl_id = p.pl_id
+JOIN event_tags et ON e.ev_id = et.ev_id
+JOIN tags t ON et.tag_id = t.tag_id
+ORDER BY e.ev_title;
+\end{lstlisting}
+
+\textbf{Utilité} : Permet d'afficher des événements enrichis avec leurs informations de localisation et de catégorisation pour l'interface utilisateur.
+
+\subsection{Auto-Jointure}
+
+Cette requête trouve les utilisateurs partageant la même ville :
+
+\begin{lstlisting}[language=SQL]
+SELECT u1.u_id AS user1_id, u1.username AS user1_name, 
+       u2.u_id AS user2_id, u2.username AS user2_name,
+       u1.city AS shared_city
+FROM users u1
+JOIN users u2 ON u1.city = u2.city AND u1.u_id < u2.u_id
+ORDER BY u1.city, u1.username, u2.username;
+\end{lstlisting}
+
+\textbf{Utilité} : Base pour les recommandations géographiques et l'identification de communautés locales.
+
+\section{Système de Recommandation}
+
+\\TODO : Implémentation de l'algorithme de recommandation basé sur les interactions et les tags.
+
+\section{Conclusion}
+
+Le système BigMatch offre une architecture robuste pour une application de rencontres moderne. La conception modulaire permet une évolution future tout en maintenant les performances et l'intégrité des données.
+
+Les choix de modélisation privilégient la flexibilité et l'extensibilité, particulièrement avec le système de tags hiérarchique et la gestion générique des recommandations.
+
+Les améliorations futures pourraient inclure :
+\begin{itemize}
+    \item Implémentation de l'apprentissage automatique pour affiner les scores
+    \item Système de géolocalisation plus précis avec coordonnées GPS
+    \item Versioning des données pour analyser l'évolution des préférences
+    \item API temps réel pour les recommandations dynamiques
+\end{itemize}
+
+\end{document}
