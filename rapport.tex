@@ -138,20 +138,11 @@ Le système utilise plusieurs tables de jonction pour gérer les relations many-
 
 \subsection{Normalisation}
 
-La base de données respecte la 3ème forme normale (3NF) :
-\begin{itemize}
-    \item Élimination de la redondance par séparation des entités
-    \item Clés primaires automatiques (SERIAL) pour garantir l'unicité
-    \item Contraintes de clés étrangères pour maintenir l'intégrité référentielle
-\end{itemize}
-
 \subsection{Flexibilité du Système de Tags}
 
 Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
 \begin{itemize}
     \item Le filtrage et la recherche
-    \item L'algorithme de recommandation basé sur les affinités
-    \item L'extension future du système de catégorisation
 \end{itemize}
 
 \subsection{Gestion des Recommandations}
@@ -168,19 +159,6 @@ La table \texttt{recommandations} utilise un design générique avec :
 
 \subsection{Limitations Techniques}
 
-\begin{itemize}
-    \item \textbf{Scalabilité} : Le modèle actuel pourrait nécessiter des optimisations pour de très gros volumes
-    \item \textbf{Temps réel} : Les recommandations sont calculées de façon statique, pas en temps réel
-    \item \textbf{Historique} : Pas de versioning des données utilisateur ou des préférences
-\end{itemize}
-
-\subsection{Contraintes Métier}
-
-\begin{itemize}
-    \item \textbf{Vie privée} : Le modèle stocke des données sensibles nécessitant une protection RGPD
-    \item \textbf{Géolocalisation} : Système de localisation simplifié (ville/pays) sans coordonnées précises
-    \item \textbf{Modération} : Absence de système de modération automatique du contenu
-\end{itemize}
 
 \section{Requêtes Implémentées}
 
@@ -217,20 +195,8 @@ ORDER BY u1.city, u1.username, u2.username;
 
 \section{Système de Recommandation}
 
-\\TODO : Implémentation de l'algorithme de recommandation basé sur les interactions et les tags.
+TODO : Implémentation de l'algorithme de recommandation basé sur les interactions et les tags.
 
 \section{Conclusion}
-
-Le système BigMatch offre une architecture robuste pour une application de rencontres moderne. La conception modulaire permet une évolution future tout en maintenant les performances et l'intégrité des données.
-
-Les choix de modélisation privilégient la flexibilité et l'extensibilité, particulièrement avec le système de tags hiérarchique et la gestion générique des recommandations.
-
-Les améliorations futures pourraient inclure :
-\begin{itemize}
-    \item Implémentation de l'apprentissage automatique pour affiner les scores
-    \item Système de géolocalisation plus précis avec coordonnées GPS
-    \item Versioning des données pour analyser l'évolution des préférences
-    \item API temps réel pour les recommandations dynamiques
-\end{itemize}
 
 \end{document}
