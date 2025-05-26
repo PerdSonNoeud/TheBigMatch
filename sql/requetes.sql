@@ -107,10 +107,11 @@ LIMIT 15;
 SELECT * FROM vue_connexions_mutuelles;
 
 -- =====================================================
--- REQUETE 3: UTILISATEURS POPULAIRES (PLUS DE MATCHS QUE LA MOYENNE DE LEUR PAYS)
+-- REQUETE 3 : UTILISATEURS QUI ONT PLUS DE MATCHS QUE LA MOYENNE DE LEUR PAYS
 -- =====================================================
--- Contrainte: Sous-requete correl\u00e9e
--- Objectif: Identifier les utilisateurs ayant plus de matchs que la moyenne locale
+-- Objectif : Identifier les utilisateurs qui ont plus de matchs que la moyenne des utilisateurs de leur pays
+-- Contrainte : Utilisation d'une sous-requête corrélée (obligatoire ici)
+-- =====================================================
 
 DROP VIEW IF EXISTS vue_utilisateurs_populaires CASCADE;
 
@@ -118,38 +119,54 @@ CREATE VIEW vue_utilisateurs_populaires AS
 SELECT 
     u.username AS "Nom d'utilisateur",
     u.city AS "Ville",
-    u.country AS "Pays",
-
-    -- Nombre de matchs de l'utilisateur (distincts pour eviter les doublons)
+    u.country AS "Pays", 
+    
+    -- Nombre total de matchs distincts de l'utilisateur
     COUNT(DISTINCT um.u_id2) AS "Nombre de matchs",
 
-    -- Moyenne des matchs dans le meme pays (sous-requete correlée)
+    -- =====================================================
+    -- Sous-requête corrélée : Moyenne des matchs dans le pays de l'utilisateur
+    -- =====================================================
     (
-        SELECT ROUND(AVG(nb_matchs), 1)
+        SELECT ROUND(AVG(match_count), 1)
         FROM (
-            SELECT COUNT(DISTINCT um2.u_id2) AS nb_matchs
+            SELECT COUNT(DISTINCT um2.u_id2) AS match_count
             FROM users u2
             JOIN user_matches um2 ON u2.u_id = um2.u_id1
-            WHERE u2.country = u.country
+            WHERE u2.country = u.country  -- Corrélation avec l'utilisateur courant
             GROUP BY u2.u_id
-        ) moyenne_par_utilisateur
+        ) avg_calc
     ) AS "Moyenne du pays"
 
 FROM users u
+
+-- Récupération des matchs de chaque utilisateur
 JOIN user_matches um ON u.u_id = um.u_id1
+
+-- Groupement par utilisateur
 GROUP BY u.u_id, u.username, u.city, u.country
-HAVING COUNT(DISTINCT um.u_id2) > ( -- on compte les matchs distincts
-    SELECT AVG(nb_matchs) -- moyenne des matchs par utilisateur dans le meme pays
+
+-- =====================================================
+-- Filtrage : Ne garder que les utilisateurs ayant plus de matchs que la moyenne de leur pays
+-- (Reprise exacte de la sous-requête utilisée dans le SELECT)
+-- =====================================================
+HAVING COUNT(DISTINCT um.u_id2) > (
+    SELECT AVG(match_count)
     FROM (
-        SELECT COUNT(DISTINCT um2.u_id2) AS nb_matchs
+        SELECT COUNT(DISTINCT um2.u_id2) AS match_count
         FROM users u2
         JOIN user_matches um2 ON u2.u_id = um2.u_id1
-        WHERE u2.country = u.country
+        WHERE u2.country = u.country  -- Corrélation ici aussi
         GROUP BY u2.u_id
-    ) moyenne_par_utilisateur
+    ) avg_calc
 )
+
+-- Tri par nombre de matchs décroissant
 ORDER BY "Nombre de matchs" DESC
 LIMIT 15;
 
-\echo 'REQUETE 3: Utilisateurs populaires avec plus de matchs que la moyenne'
+-- =====================================================
+-- Affichage des résultats
+-- =====================================================
+\echo 'REQUETE 3: Utilisateurs qui ont plus de matchs que la moyenne de leur pays'
 SELECT * FROM vue_utilisateurs_populaires;
