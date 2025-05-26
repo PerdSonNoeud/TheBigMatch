@@ -57,3 +57,79 @@ LIMIT 15;
 \echo 'REQUETE 1: Top des evenements populaires'
 SELECT * FROM vue_evenements_populaires;
 
+-- =====================================================
+-- REQUETE 2: ANALYSE DES INFLUENCEURS ET RESEAUX D'INTERACTIONS
+-- =====================================================
+-- Contrainte: Requête réflexive (auto-jointure sur users via interactions)
+-- Objectif: Identifier les utilisateurs influents et analyser les réseaux d'interactions mutuelles
+
+DROP VIEW IF EXISTS vue_influenceurs_reseaux CASCADE;
+
+CREATE VIEW vue_influenceurs_reseaux AS
+WITH statistiques_interactions AS (
+    -- Calcul des statistiques d'interactions pour chaque utilisateur
+    SELECT 
+        u1.u_id,
+        u1.username,
+        u1.city,
+        u1.country,
+        EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u1.birthdate) as age,
+        COUNT(DISTINCT i_sortant.u_id_target) as nb_interactions_sortantes, -- Interactions initiées
+        COUNT(DISTINCT i_entrant.u_id_source) as nb_interactions_recues, -- Interactions reçues
+        COUNT(DISTINCT CASE WHEN i_sortant.int_type = 'like' THEN i_sortant.u_id_target END) as likes_donnes,
+        COUNT(DISTINCT CASE WHEN i_entrant.int_type = 'like' THEN i_entrant.u_id_source END) as likes_recus,
+        COUNT(DISTINCT CASE WHEN i_sortant.int_type = 'match' THEN i_sortant.u_id_target END) as matches_crees
+    FROM users u1
+    LEFT JOIN interactions i_sortant ON u1.u_id = i_sortant.u_id_source -- Left join pour inclure les utilisateurs sans interactions sortantes
+        AND i_sortant.int_cancelled IS NOT TRUE
+    LEFT JOIN interactions i_entrant ON u1.u_id = i_entrant.u_id_target -- Meme chose pour les interactions entrantes
+        AND i_entrant.int_cancelled IS NOT TRUE
+    WHERE EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u1.birthdate) >= :'age_minimum'
+    GROUP BY u1.u_id, u1.username, u1.city, u1.country, u1.birthdate
+),
+interactions_mutuelles AS (
+    -- Identification des interactions mutuelles (réflexive)
+    SELECT 
+        u1.u_id as user1_id,
+        u1.username as user1_name,
+        u2.u_id as user2_id, 
+        u2.username as user2_name,
+        COUNT(*) as nb_interactions_mutuelles
+    FROM users u1
+    JOIN interactions i1 ON u1.u_id = i1.u_id_source
+    JOIN interactions i2 ON i1.u_id_target = i2.u_id_source AND i1.u_id_source = i2.u_id_target
+    JOIN users u2 ON i1.u_id_target = u2.u_id
+    WHERE i1.int_cancelled IS NOT TRUE 
+        AND i2.int_cancelled IS NOT TRUE
+        AND u1.u_id < u2.u_id -- Éviter les doublons
+    GROUP BY u1.u_id, u1.username, u2.u_id, u2.username
+    HAVING COUNT(*) >= 2 -- Au moins 2 interactions mutuelles
+)
+SELECT 
+    si.username as "Utilisateur",
+    si.city as "Ville", 
+    si.age as "Age",
+    si.nb_interactions_sortantes as "Interactions initiées",
+    si.nb_interactions_recues as "Interactions reçues",
+    si.likes_donnes as "Likes donnés",
+    si.likes_recus as "Likes reçus",
+    si.matches_crees as "Matches créés",
+    ROUND((si.likes_recus * 100.0 / NULLIF(si.likes_donnes, 0)), 1) as "Ratio attractivité %",
+    COALESCE(COUNT(DISTINCT im.user2_id), 0) as "Connexions mutuelles", -- coalesce pour gérer les utilisateurs sans connexions mutuelles
+    -- Score d'influence basé sur plusieurs métriques
+    ROUND(
+        (si.likes_recus * 0.4 + 
+         si.nb_interactions_recues * 0.3 + 
+         si.matches_crees * 0.2 + 
+         COUNT(DISTINCT im.user2_id) * 0.1), 2
+    ) as "Score influence"
+FROM statistiques_interactions si
+LEFT JOIN interactions_mutuelles im ON si.u_id = im.user1_id OR si.u_id = im.user2_id
+WHERE si.nb_interactions_recues > 0 -- Seulement les utilisateurs avec au moins une interaction reçue
+GROUP BY si.u_id, si.username, si.city, si.age, si.nb_interactions_sortantes, 
+         si.nb_interactions_recues, si.likes_donnes, si.likes_recus, si.matches_crees
+ORDER BY "Score influence" DESC, "Ratio attractivité %" DESC
+LIMIT 20;
+
+\echo 'REQUETE 2: Top des influenceurs et analyse des réseaux'
+SELECT * FROM vue_influenceurs_reseaux;
