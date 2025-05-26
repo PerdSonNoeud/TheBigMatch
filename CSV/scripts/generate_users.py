@@ -4,6 +4,7 @@ from faker import Faker
 
 fake = Faker()
 
+
 def generate_users(num_users):
     users = []
     # Map long orientation names to shorter ones that fit the 10-char limit
@@ -14,7 +15,7 @@ def generate_users(num_users):
         'asexual': 'ace',
         'pansexual': 'pan'
     }
-    
+
     for i in range(1, num_users + 1):  # Ensure IDs start from 1
         username = fake.user_name()
         birthdate = fake.date_of_birth(minimum_age=18, maximum_age=80).isoformat()
@@ -25,16 +26,18 @@ def generate_users(num_users):
         city = fake.city()
         country = fake.country()
         email = fake.email()
-        
+
         users.append([username, birthdate, gender, orientation, city, country, email])
-    
+
     return users
+
 
 def write_users_to_csv(users, filename):
     with open(filename, mode='w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
         writer.writerow(['username', 'birthdate', 'gender', 'orientation', 'city', 'country', 'email'])
         writer.writerows(users)
+
 
 if __name__ == "__main__":
     num_users = 100  # Reduced to match other scripts' assumptions
