@@ -239,3 +239,76 @@ LIMIT 15;
 
 \echo 'REQUETE 5: Événements dans les villes populaires'
 SELECT * FROM vue_evenements_villes_populaires;
+
+-- =====================================================
+-- REQUETE 6: VILLES AVEC BEAUCOUP D'UTILISATEURS ET D'ÉVÉNEMENTS
+-- =====================================================
+-- Contrainte: GROUP BY et HAVING avec agrégats
+-- Objectif: Identifier les villes dynamiques (beaucoup d'utilisateurs ET d'événements)
+
+DROP VIEW IF EXISTS vue_villes_dynamiques CASCADE;
+
+CREATE VIEW vue_villes_dynamiques AS
+SELECT 
+    p.pl_city AS "Ville",
+    p.pl_country AS "Pays",
+    COUNT(DISTINCT u.u_id) AS "Nb utilisateurs",
+    COUNT(DISTINCT e.ev_id) AS "Nb événements",
+    COUNT(DISTINCT part.u_id) AS "Participants totaux",
+    ROUND(AVG(e.ev_price), 2) AS "Prix moyen (EUR)"
+FROM places p
+JOIN events e ON p.pl_id = e.pl_id
+LEFT JOIN participations part ON e.ev_id = part.ev_id
+LEFT JOIN users u ON u.city = p.pl_city AND u.country = p.pl_country
+GROUP BY p.pl_city, p.pl_country
+HAVING COUNT(DISTINCT u.u_id) >= 5          -- Au moins 5 utilisateurs
+   AND COUNT(DISTINCT e.ev_id) >= 3          -- Au moins 3 événements
+   AND COUNT(DISTINCT part.u_id) >= 10       -- Au moins 10 participants au total
+ORDER BY "Nb utilisateurs" DESC, "Nb événements" DESC
+LIMIT 15;
+
+\echo 'REQUETE 6: Villes dynamiques (utilisateurs + événements)'
+SELECT * FROM vue_villes_dynamiques;
+
+-- =====================================================
+-- REQUETE 7: ANALYSE DOUBLE AGRÉGAT - MOYENNE DES MAXIMUMS PAR PAYS
+-- =====================================================
+-- Contrainte: Calcul de deux agrégats (moyenne de maximums)
+-- Objectif: Pour chaque pays, calculer la moyenne des maximums d'interactions par ville
+
+DROP VIEW IF EXISTS vue_analyse_double_agregat CASCADE;
+
+CREATE VIEW vue_analyse_double_agregat AS
+SELECT 
+    pays AS "Pays",
+    ROUND(AVG(max_interactions_ville), 2) AS "Moyenne des max par ville",
+    COUNT(ville) AS "Nb villes analysées",
+    MAX(max_interactions_ville) AS "Record absolu",
+    MIN(max_interactions_ville) AS "Minimum des max"
+FROM (
+    -- Sous-requête : maximum d'interactions par utilisateur dans chaque ville
+    SELECT 
+        u.country AS pays,
+        u.city AS ville,
+        MAX(nb_interactions) AS max_interactions_ville
+    FROM (
+        -- Sous-sous-requête : nombre d'interactions par utilisateur
+        SELECT 
+            u.u_id,
+            u.city,
+            u.country,
+            COUNT(i.int_id) AS nb_interactions
+        FROM users u
+        LEFT JOIN interactions i ON (u.u_id = i.u_id_source OR u.u_id = i.u_id_target)
+        WHERE i.int_cancelled IS NOT TRUE OR i.int_cancelled IS NULL
+        GROUP BY u.u_id, u.city, u.country
+    ) AS interactions_par_user u
+    GROUP BY u.country, u.city
+) AS max_par_ville
+GROUP BY pays
+HAVING COUNT(ville) >= 2  -- Au moins 2 villes par pays
+ORDER BY "Moyenne des max par ville" DESC
+LIMIT 10;
+
+\echo 'REQUETE 7: Moyenne des maximums d interactions par ville et par pays'
+SELECT * FROM vue_analyse_double_agregat;
