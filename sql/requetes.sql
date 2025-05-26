@@ -170,3 +170,72 @@ LIMIT 15;
 -- =====================================================
 \echo 'REQUETE 3: Utilisateurs qui ont plus de matchs que la moyenne de leur pays'
 SELECT * FROM vue_utilisateurs_populaires;
+
+-- =====================================================
+-- REQUETE 4: UTILISATEURS ACTIFS AVEC LEURS STATISTIQUES
+-- =====================================================
+-- Contrainte: Sous-requête dans le FROM
+-- Objectif: Analyser les utilisateurs les plus actifs
+
+DROP VIEW IF EXISTS vue_utilisateurs_actifs CASCADE;
+
+CREATE VIEW vue_utilisateurs_actifs AS
+SELECT 
+    stats.username AS "Nom d'utilisateur",
+    stats.age AS "Age",
+    stats.city AS "Ville",
+    stats.nb_interactions AS "Interactions",
+    stats.nb_events AS "Événements créés",
+    (stats.nb_interactions + stats.nb_events) AS "Score activité"
+FROM (
+    -- Sous-requête dans le FROM
+    SELECT 
+        u.username,
+        u.city,
+        EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u.birthdate) AS age,
+        COUNT(DISTINCT i.int_id) AS nb_interactions,
+        COUNT(DISTINCT e.ev_id) AS nb_events
+    FROM users u
+    LEFT JOIN interactions i ON (u.u_id = i.u_id_source OR u.u_id = i.u_id_target)
+    LEFT JOIN events e ON u.u_id = e.u_id
+    GROUP BY u.u_id, u.username, u.city, u.birthdate
+) AS stats
+WHERE stats.nb_interactions > 0 OR stats.nb_events > 0
+ORDER BY "Score activité" DESC
+LIMIT 20;
+
+\echo 'REQUETE 4: Utilisateurs les plus actifs'
+SELECT * FROM vue_utilisateurs_actifs;
+
+-- =====================================================
+-- REQUETE 5: ÉVÉNEMENTS DANS LES VILLES POPULAIRES
+-- =====================================================
+-- Contrainte: Sous-requête dans le WHERE
+-- Objectif: Trouver les événements dans les villes qui ont beaucoup d'utilisateurs
+
+DROP VIEW IF EXISTS vue_evenements_villes_populaires CASCADE;
+
+CREATE VIEW vue_evenements_villes_populaires AS
+SELECT 
+    e.ev_title AS "Événement",
+    p.pl_city AS "Ville",
+    p.pl_country AS "Pays",
+    e.ev_price AS "Prix (EUR)",
+    COUNT(DISTINCT part.u_id) AS "Participants",
+    TO_CHAR(e.ev_start, 'DD/MM/YYYY') AS "Date"
+FROM events e
+JOIN places p ON e.pl_id = p.pl_id
+LEFT JOIN participations part ON e.ev_id = part.ev_id
+WHERE p.pl_city IN (
+    -- Sous-requête dans le WHERE
+    SELECT city 
+    FROM users 
+    GROUP BY city 
+    HAVING COUNT(*) >= 10  -- Villes avec au moins 10 utilisateurs
+)
+GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, e.ev_price, e.ev_start
+ORDER BY "Participants" DESC, "Prix (EUR)" ASC
+LIMIT 15;
+
+\echo 'REQUETE 5: Événements dans les villes populaires'
+SELECT * FROM vue_evenements_villes_populaires;
