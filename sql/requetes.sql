@@ -271,44 +271,33 @@ LIMIT 15;
 SELECT * FROM vue_villes_dynamiques;
 
 -- =====================================================
--- REQUETE 7: ANALYSE DOUBLE AGRÉGAT - MOYENNE DES MAXIMUMS PAR PAYS
+-- REQUETE 7: ANALYSE DOUBLE AGRÉGAT - MOYENNE DES TOTAUX PAR PAYS
 -- =====================================================
--- Contrainte: Calcul de deux agrégats (moyenne de maximums)
--- Objectif: Pour chaque pays, calculer la moyenne des maximums d'interactions par ville
+-- Contrainte: Calcul de deux agrégats (moyenne des totaux)
+-- Objectif: Pour chaque pays, calculer la moyenne des totaux de matchs par ville
 
 DROP VIEW IF EXISTS vue_analyse_double_agregat CASCADE;
 
 CREATE VIEW vue_analyse_double_agregat AS
 SELECT 
     pays AS "Pays",
-    ROUND(AVG(max_interactions_ville), 2) AS "Moyenne des max par ville",
-    COUNT(ville) AS "Nb villes analysées",
-    MAX(max_interactions_ville) AS "Record absolu",
-    MIN(max_interactions_ville) AS "Minimum des max"
+    ROUND(AVG(total_matchs_ville), 1) AS "Moyenne matchs par ville",
+    COUNT(ville) AS "Nb villes",
+    SUM(total_matchs_ville) AS "Total matchs pays"
 FROM (
-    -- Sous-requête : maximum d'interactions par utilisateur dans chaque ville
+    -- Premier agrégat : SUM des matchs par ville
     SELECT 
         u.country AS pays,
         u.city AS ville,
-        MAX(nb_interactions) AS max_interactions_ville
-    FROM (
-        -- Sous-sous-requête : nombre d'interactions par utilisateur
-        SELECT 
-            u.u_id,
-            u.city,
-            u.country,
-            COUNT(i.int_id) AS nb_interactions
-        FROM users u
-        LEFT JOIN interactions i ON (u.u_id = i.u_id_source OR u.u_id = i.u_id_target)
-        WHERE i.int_cancelled IS NOT TRUE OR i.int_cancelled IS NULL
-        GROUP BY u.u_id, u.city, u.country
-    ) AS interactions_par_user u
+        COUNT(um.u_id2) AS total_matchs_ville
+    FROM users u
+    LEFT JOIN user_matches um ON u.u_id = um.u_id1
     GROUP BY u.country, u.city
-) AS max_par_ville
+) AS totaux_par_ville
 GROUP BY pays
 HAVING COUNT(ville) >= 2  -- Au moins 2 villes par pays
-ORDER BY "Moyenne des max par ville" DESC
+ORDER BY "Moyenne matchs par ville" DESC
 LIMIT 10;
 
-\echo 'REQUETE 7: Moyenne des maximums d interactions par ville et par pays'
+\echo 'REQUETE 7: Moyenne des totaux de matchs par ville et par pays'
 SELECT * FROM vue_analyse_double_agregat;
