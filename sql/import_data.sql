@@ -1,3 +1,5 @@
+\c bigmatch;
+
 -- Import user data
 \copy users(username, birthdate, gender, orientation, city, country, email) FROM 'CSV/output/users.csv' WITH DELIMITER ',' CSV HEADER;
 

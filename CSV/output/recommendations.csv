@@ -1,101 +1,101 @@
 u_id,rec_target_type,rec_target_id,rec_type,rec_score,rec_date,rec_reason
-99,user,12,like,7.6,2025-05-06 15:20:09,Highly rated
-30,event,99,like,2.1,2025-05-06 15:20:09,Trending now
-12,user,30,dislike,3.22,2025-05-06 15:20:09,Trending now
-85,event,99,dislike,8.58,2025-05-06 15:20:09,Recommended by friends
-34,event,99,interested,6.37,2025-05-06 15:20:09,Highly rated
-56,event,24,like,7.6,2025-05-06 15:20:09,Recommended by friends
-1,user,33,interested,8.72,2025-05-06 15:20:09,Highly rated
-60,user,24,dislike,9.51,2025-05-06 15:20:09,Based on your interests
-18,event,10,dislike,2.79,2025-05-06 15:20:09,Recommended by friends
-82,user,42,like,0.59,2025-05-06 15:20:09,Trending now
-77,event,28,like,8.3,2025-05-06 15:20:09,Recommended by friends
-98,user,74,dislike,9.11,2025-05-06 15:20:09,Recommended by friends
-80,user,71,like,3.02,2025-05-06 15:20:09,Trending now
-41,user,85,like,8.88,2025-05-06 15:20:09,Trending now
-65,user,97,dislike,4.08,2025-05-06 15:20:09,Trending now
-8,event,29,interested,9.77,2025-05-06 15:20:09,Trending now
-13,user,55,interested,3.3,2025-05-06 15:20:09,Based on your interests
-6,event,13,interested,3.85,2025-05-06 15:20:09,Based on your interests
-41,user,59,like,3.8,2025-05-06 15:20:09,Highly rated
-90,event,96,like,5.52,2025-05-06 15:20:09,Based on your interests
-37,event,100,dislike,2.27,2025-05-06 15:20:09,Highly rated
-89,user,25,like,7.5,2025-05-06 15:20:09,Based on your interests
-54,event,67,interested,3.11,2025-05-06 15:20:09,Trending now
-58,user,99,dislike,6.51,2025-05-06 15:20:09,Recommended by friends
-26,user,2,dislike,1.26,2025-05-06 15:20:09,Trending now
-92,user,48,dislike,6.68,2025-05-06 15:20:09,Based on your interests
-84,event,44,like,1.5,2025-05-06 15:20:09,Based on your interests
-55,event,94,interested,9.56,2025-05-06 15:20:09,Highly rated
-45,event,6,like,4.84,2025-05-06 15:20:09,Highly rated
-83,event,87,like,3.19,2025-05-06 15:20:09,Based on your interests
-63,user,97,like,2.46,2025-05-06 15:20:09,Highly rated
-57,event,78,interested,4.15,2025-05-06 15:20:09,Based on your interests
-11,user,25,dislike,9.81,2025-05-06 15:20:09,Recommended by friends
-49,event,94,like,2.45,2025-05-06 15:20:09,Highly rated
-72,user,12,like,8.53,2025-05-06 15:20:09,Recommended by friends
-86,user,25,dislike,3.79,2025-05-06 15:20:09,Recommended by friends
-42,user,17,dislike,9.76,2025-05-06 15:20:09,Recommended by friends
-69,user,62,dislike,7.68,2025-05-06 15:20:09,Based on your interests
-35,user,83,dislike,3.05,2025-05-06 15:20:09,Based on your interests
-99,user,7,like,4.15,2025-05-06 15:20:09,Trending now
-30,event,1,like,9.47,2025-05-06 15:20:09,Based on your interests
-21,event,78,interested,6.88,2025-05-06 15:20:09,Recommended by friends
-73,event,52,like,0.42,2025-05-06 15:20:09,Based on your interests
-69,user,71,interested,7.08,2025-05-06 15:20:09,Trending now
-59,user,95,dislike,4.92,2025-05-06 15:20:09,Highly rated
-35,user,44,like,1.7,2025-05-06 15:20:09,Recommended by friends
-96,event,59,interested,5.86,2025-05-06 15:20:09,Highly rated
-83,event,64,interested,2.61,2025-05-06 15:20:09,Recommended by friends
-32,user,6,dislike,7.83,2025-05-06 15:20:09,Highly rated
-65,user,3,dislike,2.23,2025-05-06 15:20:09,Recommended by friends
-80,user,2,dislike,4.84,2025-05-06 15:20:09,Highly rated
-14,event,23,dislike,3.2,2025-05-06 15:20:09,Trending now
-31,user,25,interested,8.5,2025-05-06 15:20:09,Trending now
-85,event,7,dislike,4.44,2025-05-06 15:20:09,Based on your interests
-98,user,46,interested,3.97,2025-05-06 15:20:09,Highly rated
-36,user,47,interested,6.65,2025-05-06 15:20:09,Based on your interests
-21,user,89,dislike,9.02,2025-05-06 15:20:09,Recommended by friends
-21,user,55,dislike,8.9,2025-05-06 15:20:09,Trending now
-8,user,50,dislike,7.3,2025-05-06 15:20:09,Trending now
-26,event,12,dislike,0.66,2025-05-06 15:20:09,Recommended by friends
-99,user,100,like,5.24,2025-05-06 15:20:09,Recommended by friends
-86,user,92,dislike,8.71,2025-05-06 15:20:09,Highly rated
-11,user,90,interested,0.62,2025-05-06 15:20:09,Highly rated
-1,user,85,dislike,6.93,2025-05-06 15:20:09,Based on your interests
-55,user,47,like,0.78,2025-05-06 15:20:09,Based on your interests
-81,user,55,like,9.98,2025-05-06 15:20:09,Recommended by friends
-98,event,38,like,6.21,2025-05-06 15:20:09,Highly rated
-30,event,73,like,9.37,2025-05-06 15:20:09,Recommended by friends
-11,user,61,like,2.12,2025-05-06 15:20:09,Recommended by friends
-85,event,99,interested,7.81,2025-05-06 15:20:09,Based on your interests
-20,event,15,interested,2.22,2025-05-06 15:20:09,Recommended by friends
-22,user,82,dislike,0.56,2025-05-06 15:20:09,Trending now
-84,user,69,dislike,1.67,2025-05-06 15:20:09,Trending now
-100,event,27,like,5.86,2025-05-06 15:20:09,Highly rated
-82,user,62,dislike,9.02,2025-05-06 15:20:09,Recommended by friends
-80,event,82,dislike,5.17,2025-05-06 15:20:09,Recommended by friends
-93,user,72,interested,2.66,2025-05-06 15:20:09,Recommended by friends
-93,user,55,dislike,3.24,2025-05-06 15:20:09,Highly rated
-89,event,96,like,5.93,2025-05-06 15:20:09,Recommended by friends
-29,user,59,interested,8.96,2025-05-06 15:20:09,Based on your interests
-88,event,87,interested,0.72,2025-05-06 15:20:09,Highly rated
-53,user,69,interested,9.94,2025-05-06 15:20:09,Highly rated
-56,event,80,dislike,3.7,2025-05-06 15:20:09,Recommended by friends
-93,event,47,like,9.96,2025-05-06 15:20:09,Trending now
-83,user,93,like,8.22,2025-05-06 15:20:09,Trending now
-24,event,71,dislike,1.94,2025-05-06 15:20:09,Recommended by friends
-84,user,77,dislike,1.86,2025-05-06 15:20:09,Recommended by friends
-94,user,97,like,0.06,2025-05-06 15:20:09,Based on your interests
-8,user,65,dislike,8.14,2025-05-06 15:20:09,Trending now
-43,event,21,like,0.43,2025-05-06 15:20:09,Recommended by friends
-45,event,23,interested,3.64,2025-05-06 15:20:09,Highly rated
-66,user,10,interested,1.09,2025-05-06 15:20:09,Based on your interests
-23,user,77,interested,0.77,2025-05-06 15:20:09,Recommended by friends
-12,user,22,like,3.21,2025-05-06 15:20:09,Trending now
-4,user,48,dislike,0.1,2025-05-06 15:20:09,Trending now
-82,event,60,like,9.17,2025-05-06 15:20:09,Highly rated
-74,user,90,interested,4.85,2025-05-06 15:20:09,Highly rated
-90,user,60,like,9.77,2025-05-06 15:20:09,Trending now
-58,user,19,like,6.07,2025-05-06 15:20:09,Based on your interests
-83,user,58,interested,4.43,2025-05-06 15:20:09,Recommended by friends
+57,user,93,interested,5.91,2025-05-26 20:27:43,Highly rated
+52,event,27,dislike,3.38,2025-05-26 20:27:43,Recommended by friends
+20,user,2,like,9.08,2025-05-26 20:27:43,Recommended by friends
+33,event,98,like,5.99,2025-05-26 20:27:43,Highly rated
+30,user,4,interested,8.42,2025-05-26 20:27:43,Recommended by friends
+32,user,23,interested,4.86,2025-05-26 20:27:43,Highly rated
+5,event,80,interested,8.88,2025-05-26 20:27:43,Highly rated
+97,event,30,interested,5.06,2025-05-26 20:27:43,Trending now
+83,event,56,like,8.57,2025-05-26 20:27:43,Trending now
+89,event,72,interested,9.91,2025-05-26 20:27:43,Highly rated
+33,user,1,dislike,9.92,2025-05-26 20:27:43,Recommended by friends
+30,user,76,interested,1.57,2025-05-26 20:27:43,Recommended by friends
+84,user,6,interested,1.5,2025-05-26 20:27:43,Recommended by friends
+74,event,16,dislike,8.86,2025-05-26 20:27:43,Recommended by friends
+6,user,36,like,4.4,2025-05-26 20:27:43,Trending now
+64,event,78,dislike,3.03,2025-05-26 20:27:43,Trending now
+89,event,48,like,0.49,2025-05-26 20:27:43,Recommended by friends
+5,event,33,interested,2.69,2025-05-26 20:27:43,Based on your interests
+56,user,43,like,5.45,2025-05-26 20:27:43,Recommended by friends
+85,event,71,like,7.25,2025-05-26 20:27:43,Based on your interests
+36,user,7,dislike,3.16,2025-05-26 20:27:43,Based on your interests
+34,event,78,interested,9.71,2025-05-26 20:27:43,Highly rated
+85,user,44,like,9.09,2025-05-26 20:27:43,Based on your interests
+32,user,51,dislike,0.46,2025-05-26 20:27:43,Trending now
+91,event,98,interested,5.46,2025-05-26 20:27:43,Highly rated
+95,user,18,dislike,2.01,2025-05-26 20:27:43,Highly rated
+81,event,24,interested,6.17,2025-05-26 20:27:43,Trending now
+17,user,59,like,2.08,2025-05-26 20:27:43,Based on your interests
+7,event,48,interested,1.59,2025-05-26 20:27:43,Based on your interests
+30,user,87,like,2.83,2025-05-26 20:27:43,Trending now
+72,user,91,interested,7.29,2025-05-26 20:27:43,Trending now
+33,event,87,like,8.58,2025-05-26 20:27:43,Highly rated
+99,user,57,like,2.31,2025-05-26 20:27:43,Highly rated
+27,event,26,interested,6.98,2025-05-26 20:27:43,Trending now
+25,user,68,dislike,1.13,2025-05-26 20:27:43,Highly rated
+47,event,25,dislike,5.82,2025-05-26 20:27:43,Highly rated
+98,user,34,dislike,2.89,2025-05-26 20:27:43,Highly rated
+24,user,24,like,3.76,2025-05-26 20:27:43,Trending now
+55,user,7,dislike,9.18,2025-05-26 20:27:43,Based on your interests
+64,event,32,dislike,0.71,2025-05-26 20:27:43,Recommended by friends
+46,event,1,interested,6.55,2025-05-26 20:27:43,Trending now
+98,event,40,interested,3.18,2025-05-26 20:27:43,Recommended by friends
+72,user,92,interested,0.45,2025-05-26 20:27:43,Highly rated
+9,event,96,like,6.8,2025-05-26 20:27:43,Based on your interests
+96,user,53,dislike,5.51,2025-05-26 20:27:43,Recommended by friends
+25,user,51,dislike,9.72,2025-05-26 20:27:43,Based on your interests
+46,user,65,dislike,0.45,2025-05-26 20:27:43,Based on your interests
+34,event,28,dislike,8.03,2025-05-26 20:27:43,Trending now
+88,user,49,like,1.02,2025-05-26 20:27:43,Trending now
+44,event,12,dislike,0.64,2025-05-26 20:27:43,Highly rated
+37,event,52,interested,6.97,2025-05-26 20:27:43,Highly rated
+1,user,95,interested,6.44,2025-05-26 20:27:43,Trending now
+83,event,16,dislike,2.51,2025-05-26 20:27:43,Recommended by friends
+61,event,26,like,6.44,2025-05-26 20:27:43,Recommended by friends
+77,user,31,like,1.76,2025-05-26 20:27:43,Based on your interests
+93,user,70,like,5.13,2025-05-26 20:27:43,Trending now
+28,event,12,like,3.28,2025-05-26 20:27:43,Trending now
+45,event,46,interested,1.49,2025-05-26 20:27:43,Highly rated
+83,user,93,like,1.9,2025-05-26 20:27:43,Highly rated
+51,event,48,interested,4.63,2025-05-26 20:27:43,Recommended by friends
+24,event,3,dislike,3.01,2025-05-26 20:27:43,Highly rated
+83,user,27,like,8.42,2025-05-26 20:27:43,Highly rated
+75,event,9,like,4.83,2025-05-26 20:27:43,Recommended by friends
+82,event,24,dislike,8.51,2025-05-26 20:27:43,Trending now
+13,user,32,dislike,5.52,2025-05-26 20:27:43,Based on your interests
+27,event,61,dislike,9.25,2025-05-26 20:27:43,Based on your interests
+29,event,48,like,3.49,2025-05-26 20:27:43,Based on your interests
+67,user,79,interested,1.62,2025-05-26 20:27:43,Based on your interests
+69,user,55,interested,4.05,2025-05-26 20:27:43,Trending now
+45,user,83,interested,1.28,2025-05-26 20:27:43,Trending now
+94,event,8,like,8.57,2025-05-26 20:27:43,Highly rated
+72,user,39,interested,2.96,2025-05-26 20:27:43,Recommended by friends
+71,event,37,like,1.9,2025-05-26 20:27:43,Highly rated
+48,event,5,like,3.77,2025-05-26 20:27:43,Recommended by friends
+89,user,16,like,2.24,2025-05-26 20:27:43,Highly rated
+77,user,4,dislike,2.04,2025-05-26 20:27:43,Based on your interests
+63,user,10,dislike,7.18,2025-05-26 20:27:43,Highly rated
+12,event,81,like,9.29,2025-05-26 20:27:43,Highly rated
+77,user,64,like,7.34,2025-05-26 20:27:43,Highly rated
+16,event,60,dislike,0.15,2025-05-26 20:27:43,Recommended by friends
+38,event,45,interested,7.74,2025-05-26 20:27:43,Recommended by friends
+63,user,77,dislike,2.96,2025-05-26 20:27:43,Recommended by friends
+42,user,61,dislike,2.58,2025-05-26 20:27:43,Trending now
+94,user,35,interested,0.38,2025-05-26 20:27:43,Recommended by friends
+59,user,60,interested,3.81,2025-05-26 20:27:43,Based on your interests
+4,event,45,like,3.32,2025-05-26 20:27:43,Recommended by friends
+82,event,69,dislike,2.78,2025-05-26 20:27:43,Highly rated
+27,event,29,dislike,3.9,2025-05-26 20:27:43,Trending now
+100,user,51,like,4.9,2025-05-26 20:27:43,Recommended by friends
+76,user,13,dislike,8.23,2025-05-26 20:27:43,Recommended by friends
+41,event,36,like,8.87,2025-05-26 20:27:43,Trending now
+78,event,91,interested,4.48,2025-05-26 20:27:43,Based on your interests
+41,event,73,like,7.51,2025-05-26 20:27:43,Trending now
+24,user,39,dislike,2.37,2025-05-26 20:27:43,Based on your interests
+93,event,56,interested,7.89,2025-05-26 20:27:43,Trending now
+27,event,2,dislike,0.58,2025-05-26 20:27:43,Trending now
+74,user,86,interested,8.08,2025-05-26 20:27:43,Based on your interests
+84,user,65,like,1.32,2025-05-26 20:27:43,Trending now
+27,user,54,dislike,0.92,2025-05-26 20:27:43,Based on your interests
+35,user,25,like,3.1,2025-05-26 20:27:43,Trending now
