@@ -60,7 +60,7 @@ def write_events_to_csv(events, filename):
 
 
 if __name__ == "__main__":
-    num_events = 200  # Generate 200 events
+    num_events = 100  # Generate 200 events
     user_ids = [i for i in range(1, 1001)]  # Assuming user IDs from 1 to 100
     place_ids = [i for i in range(1, 24)]  # Assuming place IDs from 1 to 23
     events = generate_random_events(num_events, user_ids, place_ids)

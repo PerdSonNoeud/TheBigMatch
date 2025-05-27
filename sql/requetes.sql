@@ -14,11 +14,9 @@
 \prompt 'Entrez l age minimum des utilisateurs (ex: 25): ' age_minimum
 
 -- =====================================================
--- REQUETE 1: ANALYSE DES EVENEMENTS POPULAIRES PAR VILLE SELON UN PAYS
+-- REQUETE 1: Identifier les evenements les plus populaires par ville avec statistiques detaillees
 -- =====================================================
 -- Contrainte: 3+ tables (events, places, participations, users)
--- Objectif: Identifier les evenements les plus populaires par ville avec statistiques detaillees
-
 DROP VIEW IF EXISTS vue_evenements_populaires CASCADE;
 
 CREATE VIEW vue_evenements_populaires AS
@@ -61,11 +59,9 @@ LIMIT 15;
 SELECT * FROM vue_evenements_populaires;
 
 -- =====================================================
--- REQUETE 2: MATCHS ENTRE UTILISATEURS D'UN MEME PAYS
+-- REQUETE 2: Identifier les matchs entre deux utilisateurs d'un même pays
 -- =====================================================
 -- Contrainte: Requête réflexive (auto-jointure)
--- Objectif: Identifier les matchs entre deux utilisateurs d'un même pays
-
 DROP VIEW IF EXISTS vue_matchs_meme_pays CASCADE;
 
 CREATE VIEW vue_matchs_meme_pays AS
@@ -84,12 +80,9 @@ ORDER BY "Nombre de matchs" DESC;
 SELECT * FROM vue_matchs_meme_pays;
 
 -- =====================================================
--- REQUETE 3 : UTILISATEURS QUI ONT PLUS DE MATCHS QUE LA MOYENNE DE LEUR PAYS
+-- REQUETE 3 : Identifier les utilisateurs qui ont plus de matchs que la moyenne des utilisateurs de leur pays
 -- =====================================================
--- Objectif : Identifier les utilisateurs qui ont plus de matchs que la moyenne des utilisateurs de leur pays
 -- Contrainte : Utilisation d'une sous-requête corrélée (obligatoire ici)
--- =====================================================
-
 DROP VIEW IF EXISTS vue_utilisateurs_populaires CASCADE;
 
 CREATE VIEW vue_utilisateurs_populaires AS
@@ -149,11 +142,9 @@ LIMIT 15;
 SELECT * FROM vue_utilisateurs_populaires;
 
 -- =====================================================
--- REQUETE 4: UTILISATEURS ACTIFS AVEC LEURS STATISTIQUES
+-- REQUETE 4: Analyser les utilisateurs les plus actifs
 -- =====================================================
 -- Contrainte: Sous-requête dans le FROM
--- Objectif: Analyser les utilisateurs les plus actifs
-
 DROP VIEW IF EXISTS vue_utilisateurs_actifs CASCADE;
 
 CREATE VIEW vue_utilisateurs_actifs AS
@@ -185,11 +176,9 @@ LIMIT 20;
 SELECT * FROM vue_utilisateurs_actifs;
 
 -- =====================================================
--- REQUETE 5: ÉVÉNEMENTS DANS LES VILLES POPULAIRES
+-- REQUETE 5: Trouver les événements dans les villes qui ont beaucoup d'utilisateurs
 -- =====================================================
 -- Contrainte: Sous-requête dans le WHERE
--- Objectif: Trouver les événements dans les villes qui ont beaucoup d'utilisateurs
-
 DROP VIEW IF EXISTS vue_evenements_villes_populaires CASCADE;
 
 CREATE VIEW vue_evenements_villes_populaires AS
@@ -218,11 +207,9 @@ LIMIT 15;
 SELECT * FROM vue_evenements_villes_populaires;
 
 -- =====================================================
--- REQUETE 6: VILLES AVEC BEAUCOUP D'UTILISATEURS ET D'ÉVÉNEMENTS
+-- REQUETE 6: Identifier les villes dynamiques (beaucoup d'utilisateurs ET d'événements)
 -- =====================================================
 -- Contrainte: GROUP BY et HAVING avec agrégats
--- Objectif: Identifier les villes dynamiques (beaucoup d'utilisateurs ET d'événements)
-
 DROP VIEW IF EXISTS vue_villes_dynamiques CASCADE;
 
 CREATE VIEW vue_villes_dynamiques AS
@@ -248,11 +235,9 @@ LIMIT 15;
 SELECT * FROM vue_villes_dynamiques;
 
 -- =====================================================
--- REQUETE 7: ANALYSE DOUBLE AGRÉGAT - MOYENNE DES TOTAUX PAR PAYS
+-- REQUETE 7: Pour chaque pays, calculer la moyenne des totaux de matchs par ville
 -- =====================================================
 -- Contrainte: Calcul de deux agrégats (moyenne des totaux)
--- Objectif: Pour chaque pays, calculer la moyenne des totaux de matchs par ville
-
 DROP VIEW IF EXISTS vue_analyse_double_agregat CASCADE;
 
 CREATE VIEW vue_analyse_double_agregat AS
@@ -280,11 +265,9 @@ LIMIT 10;
 SELECT * FROM vue_analyse_double_agregat;
 
 -- =====================================================
--- REQUETE 8: UTILISATEURS ET LEUR NOMBRE DE MATCHS
+-- REQUETE 8: Liste des utilisateurs et leur nombre de matchs (y compris ceux sans match)
 -- =====================================================
 -- Contrainte: Requête avec jointure externe (LEFT JOIN, RIGHT JOIN ou FULL JOIN)
--- Onjectif: Liste des utilisateurs et leur nombre de matchs (y compris ceux sans match)
-
 \echo 'REQUETE 8 : Utilisateurs et nombre de matchs'
 SELECT
     u.username,
@@ -295,14 +278,11 @@ GROUP BY u.u_id, u.username
 ORDER BY nb_matchs DESC
 LIMIT 20;
 
-
 -- =====================================================
--- REQUETE 9:
+-- REQUETE 9: Lister les utilisateurs qui ont tous leurs tags présents dans au moins un événement de leur ville
 -- =====================================================
 -- Contrainte: Deux requêtes équivalentes exprimant une condition de totalité,
 --             l’une avec des sous requêtes corrélées et l’autre avec de l’agrégation
--- Objectif: Lister les utilisateurs qui ont tous leurs tags présents dans au moins un événement de leur ville
-
 \echo 'REQUETE 9a: Utilisateurs avec tous leurs tags présents dans au moins un événement de leur ville';
 SELECT u.username, u.city, u.country
 FROM users u
@@ -321,7 +301,6 @@ WHERE NOT EXISTS (
       )
 )
 ORDER BY u.city, u.username;
-
 
 \echo 'REQUETE 9b: Utilisateurs avec tous leurs tags présents dans au moins un événement de leur ville (avec agrégation)';
 SELECT u.username, u.city, u.country
@@ -347,44 +326,16 @@ JOIN (
 WHERE stats.nb_tags > 0 AND stats.nb_tags = stats.nb_tags_trouves
 ORDER BY u.city, u.username;
 
-
 -- =====================================================
 -- REQUETE 10:
 -- =====================================================
 -- Contrainte: Deux requêtes avec comparaison (sensible aux null)
--- Objectif:
 
 
 -- =====================================================
--- REQUETE 12 :
--- =====================================================
--- Contrainte: une requête utilisant du fenêtrage
--- Objectif: Lister les utilisateurs avec leur rang par nombre de matchs
-WITH user_match_counts AS (
-    SELECT 
-        u.u_id,
-        u.username,
-        COUNT(um.u_id2) AS match_count
-    FROM users u
-    JOIN user_matches um ON u.u_id = um.u_id1
-    GROUP BY u.u_id, u.username
-)
-
-SELECT 
-    u.username,
-    u.match_count,
-    RANK() OVER (ORDER BY u.match_count DESC) AS rank
-FROM user_match_counts u
-ORDER BY u.match_count DESC
-LIMIT 20;
-
-
--- =====================================================
--- REQUETE 11:
+-- REQUETE 11: Lister les utilisateurs, leurs matchs et les matchs de leurs matchs (niveau 1, 2 et 3)
 -- =====================================================
 -- Contrainte: Une requête récursive
--- Objectif: Lister les utilisateurs, leurs matchs et les matchs de leurs matchs (niveau 1, 2 et 3)
-
 \echo 'REQUETE 11: Lister les utilisateurs, leurs matchs et les matchs de leurs matchs';
 \prompt 'Entrez l\'ID de l\'utilisateur de départ (ex: 3): ' id_depart
 WITH RECURSIVE reseau_matches AS (
@@ -409,11 +360,215 @@ SELECT DISTINCT match_id, niveau
 FROM reseau_matches
 ORDER BY niveau, match_id;
 
+-- =====================================================
+-- REQUETE 12 : Lister les utilisateurs avec leur rang par nombre de matchs
+-- =====================================================
+-- Contrainte: une requête utilisant du fenêtrage
+WITH user_match_counts AS (
+    SELECT
+        u.u_id,
+        u.username,
+        COUNT(um.u_id2) AS match_count
+    FROM users u
+    JOIN user_matches um ON u.u_id = um.u_id1
+    GROUP BY u.u_id, u.username
+)
+
+SELECT
+    u.username,
+    u.match_count,
+    RANK() OVER (ORDER BY u.match_count DESC) AS rank
+FROM user_match_counts u
+ORDER BY u.match_count DESC
+LIMIT 20;
+
+-- =====================================================
+-- REQUETE 13 : Les évenements les plus populaires auprès des jeunes (18, 25 ans)
+-- =====================================================
+\echo 'REQUETE 13: Événements les plus populaires auprès des jeunes (18, 25 ans)';
+SELECT
+    e.ev_title AS "Événement",
+    p.pl_city AS "Ville",
+    COUNT(DISTINCT part.u_id) AS "Participants 18-25 ans"
+FROM events e
+JOIN places p ON e.pl_id = p.pl_id
+JOIN participations part ON e.ev_id = part.ev_id
+JOIN users u ON part.u_id = u.u_id
+WHERE EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 18 AND 25
+GROUP BY e.ev_id, e.ev_title, p.pl_city
+ORDER BY "Participants 18-25 ans" DESC
+LIMIT 15;
+
+-- =====================================================
+-- REQUETE 14 : Nombre de likes reçus par ville
+-- =====================================================
+SELECT
+    u.city AS "Ville",
+    COUNT(*) AS "Likes reçus"
+FROM interactions i
+JOIN users u ON i.u_id_target = u.u_id
+WHERE i.int_type = 'like'
+GROUP BY u.city
+ORDER BY "Likes reçus" DESC
+LIMIT 10;
+
+-- =====================================================
+-- REQUETE 15 : Lister l'abonnement le plus populaire par pays
+-- =====================================================
+SELECT
+    pays,
+    "Type d'abonnement",
+    "Nombre d'utilisateurs"
+FROM (
+    SELECT
+        u.country AS pays,
+        s.sub_type AS "Type d'abonnement",
+        COUNT(DISTINCT s.u_id) AS "Nombre d'utilisateurs",
+        RANK() OVER (PARTITION BY u.country ORDER BY COUNT(DISTINCT s.u_id) DESC) AS rang
+    FROM subscriptions s
+    JOIN users u ON s.u_id = u.u_id
+    GROUP BY u.country, s.sub_type
+) stats
+WHERE rang = 1
+ORDER BY pays;
+
+-- =====================================================
+-- REQUETE 16 : Statistiques de genre par pays
+-- =====================================================
+SELECT
+    u.country AS "Pays",
+    ROUND(100.0 * SUM(CASE WHEN u.gender = 'male' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "% hommes",
+    ROUND(100.0 * SUM(CASE WHEN u.gender = 'female' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "% femmes",
+    ROUND(100.0 * SUM(CASE WHEN u.gender = 'non-binary' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "% non-binaires"
+FROM users u
+GROUP BY u.country
+ORDER BY "Pays";
+
+-- =====================================================
+-- REQUETE 17 : Comparaison abonnements/matches par pays
+-- =====================================================
+SELECT
+    u.country AS "Pays",
+    ROUND(100.0 * COUNT(DISTINCT s.u_id) / COUNT(*), 2) AS "% abonnés",
+    ROUND(100.0 * COUNT(DISTINCT um.u_id1) / COUNT(*), 2) AS "% avec match"
+FROM users u
+LEFT JOIN subscriptions s ON u.u_id = s.u_id
+LEFT JOIN user_matches um ON u.u_id = um.u_id1
+GROUP BY u.country
+ORDER BY "% abonnés" DESC, "% avec match" DESC, "Pays";
+
+-- =====================================================
+-- REQUETE 18 : Top 10 des utilisateurs avec le plus de likes reçus par rapport à leur nombre de match
+-- =====================================================
+SELECT
+    u.username AS "Utilisateur",
+    COUNT(i.int_id) AS "Likes reçus",
+    COUNT(DISTINCT um.u_id2) AS "Nombre de matchs",
+    ROUND(
+        CASE WHEN COUNT(DISTINCT um.u_id2) > 0
+            THEN (COUNT(i.int_id)::float / COUNT(DISTINCT um.u_id2))::numeric
+            ELSE 0
+        END, 2
+    ) AS "Ratio likes/match"
+FROM users u
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+LEFT JOIN user_matches um ON um.u_id1 = u.u_id
+GROUP BY u.u_id, u.username
+HAVING COUNT(DISTINCT um.u_id2) > 0
+ORDER BY "Ratio likes/match" DESC, "Likes reçus" DESC
+LIMIT 10;
+
+-- =====================================================
+-- REQUETE 19 : Top 10 des utilisateurs les plus actifs par nombre d'interactions
+-- =====================================================
+SELECT
+    u.username AS "Utilisateur",
+    COUNT(i.int_id) AS "Nombre d'interactions"
+FROM users u
+LEFT JOIN interactions i ON (u.u_id = i.u_id_source OR u.u_id = i.u_id_target)
+GROUP BY u.u_id, u.username
+ORDER BY "Nombre d'interactions" DESC
+LIMIT 10;
+
+-- =====================================================
+-- REQUETE 20 : Nombre de likes reçus par attributs physiques
+-- =====================================================
+SELECT
+    'Cheveux: ' || d.hair_color AS "Attribut",
+    COUNT(i.int_id) AS "Likes reçus"
+FROM users u
+JOIN descriptions d ON u.u_id = d.u_id
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+GROUP BY d.hair_color
+
+UNION ALL
+
+SELECT
+    'Yeux: ' || d.eyes_color AS "Attribut",
+    COUNT(i.int_id) AS "Likes reçus"
+FROM users u
+JOIN descriptions d ON u.u_id = d.u_id
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+GROUP BY d.eyes_color
+
+UNION ALL
+
+SELECT
+    'Âge: ' ||
+    CASE
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) < 18 THEN '<18'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 18 AND 24 THEN '18-24'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 25 AND 34 THEN '25-34'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 35 AND 44 THEN '35-44'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 45 AND 54 THEN '45-54'
+        ELSE '55+'
+    END AS "Attribut",
+    COUNT(i.int_id) AS "Likes reçus"
+FROM users u
+JOIN descriptions d ON u.u_id = d.u_id
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+GROUP BY
+    CASE
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) < 18 THEN '<18'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 18 AND 24 THEN '18-24'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 25 AND 34 THEN '25-34'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 35 AND 44 THEN '35-44'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 45 AND 54 THEN '45-54'
+        ELSE '55+'
+    END
+
+UNION ALL
+
+SELECT
+    'Taille: ' ||
+    CASE
+        WHEN d.height < 150 THEN '<150cm'
+        WHEN d.height BETWEEN 150 AND 159 THEN '150-159cm'
+        WHEN d.height BETWEEN 160 AND 169 THEN '160-169cm'
+        WHEN d.height BETWEEN 170 AND 179 THEN '170-179cm'
+        WHEN d.height BETWEEN 180 AND 189 THEN '180-189cm'
+        ELSE '190cm+'
+    END AS "Attribut",
+    COUNT(i.int_id) AS "Likes reçus"
+FROM users u
+JOIN descriptions d ON u.u_id = d.u_id
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+GROUP BY
+    CASE
+        WHEN d.height < 150 THEN '<150cm'
+        WHEN d.height BETWEEN 150 AND 159 THEN '150-159cm'
+        WHEN d.height BETWEEN 160 AND 169 THEN '160-169cm'
+        WHEN d.height BETWEEN 170 AND 179 THEN '170-179cm'
+        WHEN d.height BETWEEN 180 AND 189 THEN '180-189cm'
+        ELSE '190cm+'
+    END
+
+ORDER BY "Likes reçus" DESC;
+
 
 -- =====================================================
 -- ALGO MATCHING
 -- =====================================================
-
 
 -- =====================================================
 -- MONTRE LES UTILISATEURS AVEC LEURS MATCHS POTENTIELS PAR SCORE DE COMPATIBILITÉ
