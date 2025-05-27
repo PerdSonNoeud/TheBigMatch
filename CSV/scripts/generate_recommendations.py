@@ -8,7 +8,9 @@ USER_IDS = range(1, 101)  # Assuming user IDs are from 1 to 100
 EVENT_IDS = range(1, 101)  # Assuming event IDs are from 1 to 100
 RECOMMENDATION_TYPES = ['user', 'event']
 
+
 # Function to generate random recommendations
+# TODO : No randomness
 def generate_recommendations():
     recommendations = []
     for _ in range(NUM_RECOMMENDATIONS):
@@ -19,15 +21,16 @@ def generate_recommendations():
         rec_score = round(random.uniform(0, 10), 2)
         rec_date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         rec_reason = random.choice([
-            "Based on your interests", 
-            "Recommended by friends", 
-            "Trending now", 
+            "Based on your interests",
+            "Recommended by friends",
+            "Trending now",
             "Highly rated"
         ])
-        
+
         recommendations.append([u_id, rec_target_type, rec_target_id, rec_type, rec_score, rec_date, rec_reason])
-    
+
     return recommendations
+
 
 # Write recommendations to CSV
 def write_to_csv(recommendations):
@@ -35,6 +38,7 @@ def write_to_csv(recommendations):
         writer = csv.writer(file)
         writer.writerow(['u_id', 'rec_target_type', 'rec_target_id', 'rec_type', 'rec_score', 'rec_date', 'rec_reason'])  # Header
         writer.writerows(recommendations)
+
 
 if __name__ == "__main__":
     recommendations = generate_recommendations()

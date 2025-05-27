@@ -1,5 +1,6 @@
 import csv
 
+
 def generate_social_media():
     platforms = [
         ["Facebook", "Social"],
@@ -15,14 +16,16 @@ def generate_social_media():
         ["Telegram", "Messaging"],
         ["Discord", "Gaming"]
     ]
-    
+
     return platforms
+
 
 def write_social_media_to_csv(platforms, filename):
     with open(filename, mode='w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
         writer.writerow(['sm_name', 'sm_type'])  # Header
         writer.writerows(platforms)
+
 
 if __name__ == "__main__":
     platforms = generate_social_media()

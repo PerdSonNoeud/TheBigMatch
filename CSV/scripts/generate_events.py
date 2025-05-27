@@ -2,9 +2,10 @@ import csv
 import random
 from datetime import datetime, timedelta
 
+
 def generate_random_events(num_events, user_ids, place_ids):
     event_titles = [
-        "Concert", "Art Exhibition", "Food Festival", "Tech Conference", 
+        "Concert", "Art Exhibition", "Food Festival", "Tech Conference",
         "Networking Event", "Theater Play", "Comedy Show", "Sports Match",
         "Dance Performance", "Film Screening", "Book Launch", "Charity Gala",
         "Fashion Show", "Workshop", "Seminar", "Webinar", "Meetup",
@@ -12,11 +13,11 @@ def generate_random_events(num_events, user_ids, place_ids):
         "Cooking Class", "Yoga Retreat", "Photography Walk", "Music Jam",
         "Craft Fair", "Science Fair", "Startup Pitch", "Hackathon"
     ]
-    
+
     event_descriptions = [
-        "Join us for an amazing experience!", 
-        "Don't miss out on this exciting event!", 
-        "A night to remember with great performances!", 
+        "Join us for an amazing experience!",
+        "Don't miss out on this exciting event!",
+        "A night to remember with great performances!",
         "Explore the latest trends and innovations!",
         "Connect with like-minded individuals!",
         "Enjoy delicious food and great company!",
@@ -50,15 +51,17 @@ def generate_random_events(num_events, user_ids, place_ids):
 
     return events
 
+
 def write_events_to_csv(events, filename):
     with open(filename, mode='w', newline='', encoding='utf-8') as file:
         writer = csv.writer(file)
         writer.writerow(["Title", "Description", "Start Time", "End Time", "Price", "Creator ID", "Place ID", "Source"])
         writer.writerows(events)
 
+
 if __name__ == "__main__":
     num_events = 200  # Generate 200 events
     user_ids = [i for i in range(1, 101)]  # Assuming user IDs from 1 to 100
-    place_ids = [i for i in range(1, 101)]  # Assuming place IDs from 1 to 100
+    place_ids = [i for i in range(1, 24)]  # Assuming place IDs from 1 to 23
     events = generate_random_events(num_events, user_ids, place_ids)
     write_events_to_csv(events, '../output/events.csv')  # Output to events.csv
