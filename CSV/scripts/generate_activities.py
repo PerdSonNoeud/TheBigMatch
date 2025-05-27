@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 # Configuration
 NUM_ACTIVITIES = 100  # Nombre de activités à générer
-USER_IDS = range(1, 101)  # IDs d'utilisateur de 1 à 100
+USER_IDS = range(1, 1001)  # IDs d'utilisateur de 1 à 100
 ACTIVITY_TYPES = ['Running', 'Swimming', 'Cycling', 'Yoga', 'Hiking', 'Dancing', 'Cooking', 'Reading', 'Gaming',
                   'Traveling', 'Photography', 'Writing', 'Painting', 'Gardening', 'Fishing', 'Camping', 'Shopping',
                   'Volunteering']

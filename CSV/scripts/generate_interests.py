@@ -3,8 +3,8 @@ import random
 from datetime import datetime
 
 # Configuration
-NUM_INTERESTS = 100  # Number of interests to generate
-USER_IDS = range(1, 101)  # Assuming user IDs are from 1 to 100
+NUM_INTERESTS = 1000  # Number of interests to generate
+USER_IDS = range(1, 1001)  # Assuming user IDs are from 1 to 100
 EVENT_IDS = range(1, 101)  # Assuming event IDs are from 1 to 100
 
 

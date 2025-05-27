@@ -17,7 +17,7 @@ def generate_users(num_users):
     }
 
     for i in range(1, num_users + 1):  # Ensure IDs start from 1
-        username = fake.user_name()
+        username = fake.user_name() + f"{i}"
         birthdate = fake.date_of_birth(minimum_age=18, maximum_age=80).isoformat()
         gender = random.choice(['male', 'female', 'non-binary'])
         # Use shorter orientation values
@@ -25,7 +25,7 @@ def generate_users(num_users):
         orientation = orientation_map[long_orientation]
         city = fake.city()
         country = fake.country()
-        email = fake.email()
+        email = username + '@example.com'
 
         users.append([username, birthdate, gender, orientation, city, country, email])
 
@@ -40,6 +40,6 @@ def write_users_to_csv(users, filename):
 
 
 if __name__ == "__main__":
-    num_users = 100  # Reduced to match other scripts' assumptions
+    num_users = 1000  # Reduced to match other scripts' assumptions
     users = generate_users(num_users)
     write_users_to_csv(users, '../output/users.csv')

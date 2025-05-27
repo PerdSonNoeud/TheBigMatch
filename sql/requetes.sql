@@ -288,3 +288,10 @@ LIMIT 10;
 
 \echo 'REQUETE 7: Moyenne des totaux de matchs par ville et par pays'
 SELECT * FROM vue_analyse_double_agregat;
+
+-- =====================================================
+-- REQUETE 8:
+-- =====================================================
+-- Contrainte: Requête avec jointure externe (LEFT JOIN, RIGHT JOIN ou FULL JOIN)
+-- Onjectif: 
+

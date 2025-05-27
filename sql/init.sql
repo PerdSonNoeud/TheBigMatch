@@ -24,12 +24,12 @@ DROP TABLE IF EXISTS user_matches CASCADE;
 -- Create the users table.
 CREATE TABLE users (
     u_id SERIAL PRIMARY KEY,
-    username VARCHAR(50) UNIQUE NOT NULL,
+    username VARCHAR(150) UNIQUE NOT NULL,
     birthdate DATE NOT NULL,
     gender VARCHAR(15) NOT NULL,
     orientation VARCHAR(10) NOT NULL,
-    city VARCHAR(50) NOT NULL,
-    country VARCHAR(50) NOT NULL,
+    city VARCHAR(150) NOT NULL,
+    country VARCHAR(150) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL
 );
 
@@ -63,9 +63,9 @@ CREATE TABLE places (
     pl_id SERIAL PRIMARY KEY,
     pl_name VARCHAR(100) NOT NULL,
     pl_address VARCHAR(255) NOT NULL,
-    pl_city VARCHAR(50) NOT NULL,
-    pl_country VARCHAR(50) NOT NULL,
-    pl_type VARCHAR(50) NOT NULL,
+    pl_city VARCHAR(150) NOT NULL,
+    pl_country VARCHAR(150) NOT NULL,
+    pl_type VARCHAR(150) NOT NULL,
     pl_capacity INT NOT NULL,
     pl_disponibility BOOLEAN DEFAULT TRUE NOT NULL
 );
@@ -80,7 +80,7 @@ CREATE TABLE events (
     ev_price FLOAT NOT NULL,
     u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
     pl_id INT REFERENCES places(pl_id) ON DELETE CASCADE,
-    ev_source VARCHAR(50) NOT NULL
+    ev_source VARCHAR(150) NOT NULL
 );
 
 -- Create the recommandations table.
@@ -124,7 +124,7 @@ CREATE TABLE interactions (
 -- Create the social_media table.
 CREATE TABLE social_media (
     sm_id SERIAL PRIMARY KEY,
-    sm_name VARCHAR(50) NOT NULL,
+    sm_name VARCHAR(150) NOT NULL,
     sm_type VARCHAR(20) NOT NULL
 );
 
@@ -133,7 +133,7 @@ CREATE TABLE social_profile (
     sp_id SERIAL PRIMARY KEY,
     u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
     sm_id INT REFERENCES social_media(sm_id) ON DELETE CASCADE,
-    sp_username VARCHAR(50) NOT NULL,
+    sp_username VARCHAR(150) NOT NULL,
     sp_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     sp_url VARCHAR(255) NOT NULL
 );
@@ -151,9 +151,9 @@ CREATE TABLE activities (
 -- Create the tags table.
 CREATE TABLE tags (
     tag_id SERIAL PRIMARY KEY,
-    tag_name VARCHAR(50) NOT NULL,
-    tag_category VARCHAR(50) NOT NULL,
-    tag_subcategory VARCHAR(50) NOT NULL
+    tag_name VARCHAR(150) NOT NULL,
+    tag_category VARCHAR(150) NOT NULL,
+    tag_subcategory VARCHAR(150) NOT NULL
 );
 
 -- Create the user_tags table 
