@@ -153,7 +153,7 @@ CREATE TABLE tags (
     tag_id SERIAL PRIMARY KEY,
     tag_name VARCHAR(150) NOT NULL,
     tag_category VARCHAR(150) NOT NULL,
-    tag_subcategory VARCHAR(150) NOT NULL
+    tag_subcategory VARCHAR(150)
 );
 
 -- Create the user_tags table 

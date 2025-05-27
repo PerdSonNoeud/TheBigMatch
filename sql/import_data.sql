@@ -13,7 +13,7 @@
 \copy events(ev_title, ev_description, ev_start, ev_end, ev_price, u_id, pl_id, ev_source) FROM 'CSV/output/events.csv' WITH DELIMITER ',' CSV HEADER;
 
 -- Import tags data
-\copy tags(tag_name, tag_category, tag_subcategory) FROM 'CSV/output/tags.csv' WITH DELIMITER ',' CSV HEADER;
+\copy tags(tag_name, tag_category, tag_subcategory) FROM 'CSV/output/tags.csv' WITH DELIMITER ',' NULL 'NULL' CSV HEADER;
 
 -- Import social media data
 \copy social_media(sm_name, sm_type) FROM 'CSV/output/social_media.csv' WITH DELIMITER ',' CSV HEADER;

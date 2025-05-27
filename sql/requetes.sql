@@ -303,23 +303,56 @@ LIMIT 20;
 --             l’une avec des sous requêtes corrélées et l’autre avec de l’agrégation
 -- Objectif: Lister les utilisateurs qui ont tous leurs tags présents dans au moins un événement de leur ville
 
+\echo 'REQUETE 9a: Utilisateurs avec tous leurs tags présents dans au moins un événement de leur ville';
 SELECT u.username, u.city, u.country
 FROM users u
 WHERE NOT EXISTS (
     SELECT *
-    FROM events e
-    JOIN places p ON e.pl_id = p.pl_id
-    WHERE p.pl_city = u.city AND p.pl_country = u.country
+    FROM user_tags ut
+    WHERE ut.u_id = u.u_id
       AND NOT EXISTS (
           SELECT *
-          FROM event_tags et
-          JOIN user_tags ut ON ut.u_id = u.u_id AND ut.tag_id = et.tag_id
-          WHERE et.ev_id = e.ev_id
+          FROM events e
+          JOIN places p ON e.pl_id = p.pl_id
+          JOIN event_tags et ON et.ev_id = e.ev_id
+          WHERE p.pl_city = u.city
+            AND p.pl_country = u.country
+            AND et.tag_id = ut.tag_id
       )
 )
-ORDER BY u.city, u.username
-LIMIT 20;
+ORDER BY u.city, u.username;
 
+
+\echo 'REQUETE 9b: Utilisateurs avec tous leurs tags présents dans au moins un événement de leur ville (avec agrégation)';
+SELECT u.username, u.city, u.country
+FROM users u
+JOIN (
+    SELECT ut.u_id, u.city, u.country,
+           -- Nombre total de tags de l'utilisateur
+           COUNT(DISTINCT ut.tag_id) AS nb_tags,
+            -- Nombre de tags trouvés dans les événements de la ville
+           COUNT(DISTINCT CASE WHEN et.tag_id IS NOT NULL THEN ut.tag_id END) AS nb_tags_trouves
+    FROM users u
+    -- Jointure avec les tags de l'utilisateur
+    JOIN user_tags ut ON u.u_id = ut.u_id
+    -- Jointure avec les événements de la ville
+    LEFT JOIN events e ON e.ev_id IN (
+        SELECT ev.ev_id FROM events ev
+        JOIN places p ON ev.pl_id = p.pl_id
+        WHERE p.pl_city = u.city AND p.pl_country = u.country
+    )
+    LEFT JOIN event_tags et ON et.ev_id = e.ev_id AND et.tag_id = ut.tag_id
+    GROUP BY ut.u_id, u.city, u.country
+) stats ON u.u_id = stats.u_id
+WHERE stats.nb_tags > 0 AND stats.nb_tags = stats.nb_tags_trouves
+ORDER BY u.city, u.username;
+
+
+-- =====================================================
+-- REQUETE 10:
+-- =====================================================
+-- Contrainte: Deux requêtes avec comparaison (sensible aux null)
+-- Objectif: Les utilisateurs dont le tag n'est pas associé à un événement de leur ville
 
 
 

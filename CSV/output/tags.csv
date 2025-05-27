@@ -5,8 +5,8 @@ Music,Theme,Entertainment
 Food,Interest,Gastronomy
 Sports,Activity,Physical
 Technology,Interest,Innovation
-Art,Interest,Culture
-Travel,Activity,Exploration
+Art,Interest,NULL
+Travel,Activity,NULL
 Fitness,Interest,Health
 Networking,Activity,Social
 Education,Interest,Learning

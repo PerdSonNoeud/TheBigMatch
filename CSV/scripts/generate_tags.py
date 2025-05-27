@@ -1,4 +1,5 @@
 import csv
+import random
 
 
 def generate_tags(num_tags):
@@ -36,7 +37,11 @@ def write_tags_to_csv(tags, filename):
             ["tag_name", "tag_category", "tag_subcategory"]
         )  # Match database column names
         for tag in tags:
-            writer.writerow([tag["tag_name"], tag["category"], tag["subcategory"]])
+            test = random.randint(1, 100)
+            if test <= 20:
+                writer.writerow([tag["tag_name"], tag["category"], "NULL"])
+            else:
+                writer.writerow([tag["tag_name"], tag["category"], tag["subcategory"]])
 
 
 if __name__ == "__main__":
