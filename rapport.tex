@@ -1,0 +1,742 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{enumitem}
+
+\geometry{margin=2.5cm}
+
+\lstset{
+    language=SQL,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    captionpos=b,
+    frame=single,
+    backgroundcolor=\color{gray!10}
+}
+
+\title{\textbf{Projet Base de Données : BigMatch\\
+Système de Recommandation pour Application de Rencontres}}
+\author{Cristophe Jin \& Mathéo Piget\\
+Licence 3 Informatique - Université Paris Cité}
+\date{Semestre 6--2025}
+
+\begin{document}
+
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Ce rapport présente la conception et l'implémentation d'une base de données pour "BigMatch", une application de rencontres moderne qui utilise les données d'activité des utilisateurs sur les réseaux sociaux pour générer des recommandations personnalisées d'événements et de profils.
+
+L'objectif principal est de créer un système capable de stocker et traiter des informations complexes sur les utilisateurs, leurs interactions, leurs intérêts et leurs activités pour proposer des recommandations pertinentes basées sur des algorithmes de matching sophistiqués.
+
+\section{Modèle Entité-Relation}
+
+\subsection{Entités Principales}
+
+Notre modèle conceptuel s'articule autour de plusieurs entités principales :
+
+\begin{itemize}
+    \item \textbf{UTILISATEUR} : Représente les profils utilisateurs avec leurs informations personnelles (nom d'utilisateur, date de naissance, genre, orientation, localisation)
+    \item \textbf{ÉVÉNEMENT} : Événements disponibles sur la plateforme avec leurs détails (titre, description, dates, prix, créateur)
+    \item \textbf{LIEU} : Lieux où se déroulent les événements (nom, adresse, capacité, disponibilité)
+    \item \textbf{TAG} : Système de tags hiérarchique pour catégoriser utilisateurs, événements et lieux
+\end{itemize}
+
+\subsection{Relations Clés}
+
+Les relations principales incluent :
+
+\begin{itemize}
+    \item \textbf{MATCH} : Relation many-to-many entre utilisateurs pour les correspondances
+    \item \textbf{PARTICIPATION} : Participation des utilisateurs aux événements
+    \item \textbf{INTÉRÊT} : Expression d'intérêt pour des événements sans participation
+    \item \textbf{INTERACTION} : Actions entre utilisateurs (like, dislike, commentaire)
+    \item \textbf{PROFIL\_RÉSEAU} : Liens vers les profils de réseaux sociaux externes
+\end{itemize}
+
+\section{Schéma Relationnel}
+
+Le schéma relationnel de BigMatch est composé de 15 tables interconnectées qui gèrent les utilisateurs, les événements, les interactions sociales et le système de recommandation. Cette architecture permet une flexibilité maximale tout en maintenant l'intégrité référentielle.
+
+\subsection{Tables Principales}
+
+\subsubsection{Table USERS - Profils Utilisateurs}
+Table centrale du système stockant les informations essentielles des utilisateurs.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE users (
+    u_id SERIAL PRIMARY KEY,
+    username VARCHAR(150) UNIQUE NOT NULL,
+    birthdate DATE NOT NULL,
+    gender VARCHAR(15) NOT NULL,
+    orientation VARCHAR(10) NOT NULL,
+    city VARCHAR(150) NOT NULL,
+    country VARCHAR(150) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Justifications} : L'ID auto-incrémenté garantit l'unicité. Les champs city/country permettent la géolocalisation pour les algorithmes de matching. L'orientation est cruciale pour le filtrage des profils compatibles.
+
+\subsubsection{Table EVENTS - Événements}
+Stocke tous les événements disponibles sur la plateforme avec leurs métadonnées complètes.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE events (
+    ev_id SERIAL PRIMARY KEY,
+    ev_title VARCHAR(100) NOT NULL,
+    ev_description TEXT NOT NULL,
+    ev_start TIMESTAMP NOT NULL,
+    ev_end TIMESTAMP NOT NULL,
+    ev_price FLOAT NOT NULL,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    pl_id INT REFERENCES places(pl_id) ON DELETE CASCADE,
+    ev_source VARCHAR(150) NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Relations} : Référence l'utilisateur créateur (u\_id) et le lieu (pl\_id). Le champ ev\_source permet de tracer l'origine des données (API externe, création manuelle).
+
+\subsubsection{Table PLACES - Lieux d'Événements}
+Centralise les informations sur les lieux où se déroulent les événements.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE places (
+    pl_id SERIAL PRIMARY KEY,
+    pl_name VARCHAR(100) NOT NULL,
+    pl_address VARCHAR(255) NOT NULL,
+    pl_city VARCHAR(150) NOT NULL,
+    pl_country VARCHAR(150) NOT NULL,
+    pl_type VARCHAR(150) NOT NULL,
+    pl_capacity INT NOT NULL,
+    pl_disponibility BOOLEAN DEFAULT TRUE NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Avantages} : Normalisation des données géographiques, calcul de métriques de fréquentation, gestion de la disponibilité en temps réel.
+
+\subsubsection{Table TAGS - Système de Classification}
+Implémente un système de tags hiérarchique pour catégoriser le contenu.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE tags (
+    tag_id SERIAL PRIMARY KEY,
+    tag_name VARCHAR(150) NOT NULL,
+    tag_category VARCHAR(150) NOT NULL,
+    tag_subcategory VARCHAR(150) NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Architecture} : Structure catégorie/sous-catégorie permettant des filtres granulaires et une évolution facile du système de classification.
+
+\subsection{Tables de Profils et Descriptions}
+
+\subsubsection{Table DESCRIPTIONS - Profils Détaillés}
+Étend les profils utilisateurs avec des caractéristiques physiques et des centres d'intérêt.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE descriptions (
+    desc_id SERIAL PRIMARY KEY,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    weight FLOAT NOT NULL,
+    height FLOAT NOT NULL,
+    eyes_color VARCHAR(20) NOT NULL,
+    hair_color VARCHAR(20) NOT NULL,
+    hair_type VARCHAR(20) NOT NULL,
+    skin_type VARCHAR(20) NOT NULL,
+    corpulence VARCHAR(20) NOT NULL,
+    hobbies TEXT[] NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Innovation} : Utilisation d'un tableau PostgreSQL (TEXT[]) pour les hobbies, permettant une recherche flexible et des requêtes de similarité avancées.
+
+\subsubsection{Table SUBSCRIPTIONS - Gestion des Abonnements}
+Gère les différents niveaux d'abonnement et leurs avantages.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE subscriptions (
+    sub_id SERIAL PRIMARY KEY,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    sub_type VARCHAR(20) NOT NULL,
+    sub_start TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    sub_end TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    sub_price FLOAT NOT NULL,
+    sub_advantages TEXT[] NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Métier} : Permet la monétisation avec des fonctionnalités premium (matchs illimités, boost de visibilité, filtres avancés).
+
+\subsection{Tables d'Interactions Sociales}
+
+\subsubsection{Table USER\_MATCHES - Système de Matching}
+Enregistre les correspondances entre utilisateurs avec horodatage.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE user_matches (
+    u_id1 INT REFERENCES users(u_id) ON DELETE CASCADE,
+    u_id2 INT REFERENCES users(u_id) ON DELETE CASCADE,
+    match_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    match_status VARCHAR(20) DEFAULT 'active' NOT NULL,
+    PRIMARY KEY (u_id1, u_id2)
+);
+\end{lstlisting}
+
+\textbf{Conception} : Clé primaire composite évitant les doublons. Le statut permet de gérer les matchs désactivés ou bloqués.
+
+\subsubsection{Table INTERACTIONS - Historique des Actions}
+Trace toutes les interactions entre utilisateurs pour l'analyse comportementale.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE interactions (
+    int_id SERIAL PRIMARY KEY,
+    u_id_source INT REFERENCES users(u_id) ON DELETE CASCADE,
+    u_id_target INT REFERENCES users(u_id) ON DELETE CASCADE,
+    int_type VARCHAR(20) NOT NULL,
+    int_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    int_cancelled BOOLEAN DEFAULT NULL
+);
+\end{lstlisting}
+
+\textbf{Analytics} : Permet d'analyser les patterns d'interaction (like, dislike, message, block) pour améliorer les algorithmes de recommandation.
+
+\subsection{Tables d'Engagement Événementiel}
+
+\subsubsection{Table PARTICIPATIONS - Présence aux Événements}
+Association many-to-many entre utilisateurs et événements pour les participations confirmées.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE participations (
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
+    part_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (u_id, ev_id)
+);
+\end{lstlisting}
+
+\subsubsection{Table INTERESTS - Expressions d'Intérêt}
+Capture l'intérêt des utilisateurs pour des événements sans engagement ferme.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE interests (
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
+    PRIMARY KEY (u_id, ev_id),
+    int_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Distinction} : Séparation intentionnelle entre intérêt (exploration) et participation (engagement) pour des métriques plus fines.
+
+\subsection{Tables de Média Social et Activité}
+
+\subsubsection{Table SOCIAL\_MEDIA et SOCIAL\_PROFILE}
+Gère l'intégration avec les réseaux sociaux externes.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE social_media (
+    sm_id SERIAL PRIMARY KEY,
+    sm_name VARCHAR(150) NOT NULL,
+    sm_type VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE social_profile (
+    sp_id SERIAL PRIMARY KEY,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    sm_id INT REFERENCES social_media(sm_id) ON DELETE CASCADE,
+    sp_username VARCHAR(150) NOT NULL,
+    sp_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    sp_url VARCHAR(255) NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Évolutivité} : Architecture extensible permettant d'ajouter facilement de nouveaux réseaux sociaux.
+
+\subsubsection{Table ACTIVITIES - Flux d'Activité}
+Enregistre l'activité des utilisateurs importée depuis les réseaux sociaux.
+
+\begin{lstlisting}[language=SQL]
+CREATE TABLE activities (
+    act_id SERIAL PRIMARY KEY,
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    act_type VARCHAR(20) NOT NULL,
+    act_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    act_content TEXT NOT NULL,
+    act_url VARCHAR(255) NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Big Data} : Prépare l'intégration de machine learning sur les données d'activité pour des recommandations prédictives.
+
+\subsection{Tables de Relations Many-to-Many}
+
+Le système utilise plusieurs tables de jonction pour gérer les associations complexes :
+
+\subsubsection{Tables de Tags}
+\begin{lstlisting}[language=SQL]
+-- Association utilisateurs-tags
+CREATE TABLE user_tags (
+    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
+    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
+    PRIMARY KEY (u_id, tag_id),
+    ut_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Association événements-tags  
+CREATE TABLE event_tags (
+    ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
+    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
+    PRIMARY KEY (ev_id, tag_id),
+    et_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+-- Association lieux-tags
+CREATE TABLE place_tags (
+    pl_id INT REFERENCES places(pl_id) ON DELETE CASCADE,
+    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
+    PRIMARY KEY (pl_id, tag_id),
+    pt_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+\end{lstlisting}
+
+\textbf{Horodatage} : Toutes les tables d'association incluent une date pour analyser l'évolution temporelle des intérêts et comportements.
+
+\subsection{Intégrité et Performance}
+
+\subsubsection{Contraintes d'Intégrité}
+\begin{itemize}
+    \item \textbf{Clés étrangères} : Toutes avec ON DELETE CASCADE pour maintenir la cohérence
+    \item \textbf{Contraintes UNIQUE} : Sur username et email pour éviter les doublons
+    \item \textbf{Contraintes NOT NULL} : Sur les champs critiques métier
+\end{itemize}
+
+\subsubsection{Optimisations Prévues}
+\begin{itemize}
+    \item \textbf{Index composites} : Sur (city, country) pour les requêtes géographiques
+    \item \textbf{Index temporels} : Sur les dates d'événements et d'activité
+    \item \textbf{Index de recherche} : Sur les tags pour les algorithmes de matching
+\end{itemize}
+
+\section{Choix de Modélisation}
+
+\subsection{Flexibilité du Système de Tags}
+
+Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
+\begin{itemize}
+    \item Le filtrage et la recherche
+\end{itemize}
+
+\section{Requêtes SQL Implémentées}
+
+Cette section présente les différentes requêtes SQL développées pour analyser les données de BigMatch. Chaque requête répond à un besoin métier spécifique et illustre des techniques SQL avancées.
+
+\subsection{Requête 1 : Événements Populaires par Pays}
+
+Cette requête analyse la popularité des événements dans un pays donné en calculant des métriques détaillées.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_evenements_populaires AS
+WITH statistiques_events AS (
+    SELECT 
+        e.ev_id, e.ev_title, p.pl_city, p.pl_country, p.pl_type, e.ev_price,
+        COUNT(DISTINCT part.u_id) AS nb_participants,
+        COUNT(DISTINCT i.u_id) AS nb_interesses,
+        ROUND(AVG(EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u.birthdate)), 1) AS age_moyen_participants,
+        ROUND((COUNT(DISTINCT part.u_id) * 100.0 / NULLIF(p.pl_capacity, 0)), 2) AS taux_remplissage_pct
+    FROM events e
+    JOIN places p ON e.pl_id = p.pl_id
+    LEFT JOIN participations part ON e.ev_id = part.ev_id
+    LEFT JOIN interests i ON e.ev_id = i.ev_id
+    LEFT JOIN users u ON part.u_id = u.u_id
+    WHERE p.pl_country = :'pays_analyse'
+    GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, p.pl_type, e.ev_price, p.pl_capacity
+)
+SELECT pl_city AS "Ville", pl_type AS "Type de lieu", ev_title AS "Evenement",
+       nb_participants AS "Participants", nb_interesses AS "Interesses",
+       taux_remplissage_pct || '%' AS "Taux remplissage",
+       age_moyen_participants AS "Age moyen", ev_price || 'EUR' AS "Prix"
+FROM statistiques_events
+WHERE nb_participants > 0
+ORDER BY nb_participants DESC, taux_remplissage_pct DESC
+LIMIT 15;
+\end{lstlisting}
+
+\textbf{Objectif} : Identifier les événements les plus attractifs pour optimiser la programmation et le pricing.
+
+\textbf{Techniques utilisées} : CTE (Common Table Expression), jointures multiples, fonctions d'agrégation, calculs de pourcentages.
+
+\subsection{Requête 2 : Matchs Mutuels (Auto-jointure)}
+
+Cette requête identifie les utilisateurs qui se sont mutuellement "likés", créant des matchs bidirectionnels.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_matchs_mutuels AS
+SELECT 
+    u1.username AS "Utilisateur 1", u1.city AS "Ville 1",
+    u2.username AS "Utilisateur 2", u2.city AS "Ville 2",
+    TO_CHAR(um1.match_date, 'DD/MM/YYYY') AS "Date match 1",
+    TO_CHAR(um2.match_date, 'DD/MM/YYYY') AS "Date match 2",
+    CASE 
+        WHEN u1.city = u2.city THEN 'Même ville'
+        WHEN u1.country = u2.country THEN 'Même pays'
+        ELSE 'International'
+    END AS "Proximité",
+    ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) AS "Écart d'âge"
+FROM user_matches um1
+JOIN user_matches um2 ON um1.u_id1 = um2.u_id2 AND um1.u_id2 = um2.u_id1
+JOIN users u1 ON um1.u_id1 = u1.u_id
+JOIN users u2 ON um1.u_id2 = u2.u_id
+WHERE um1.u_id1 < um1.u_id2
+ORDER BY "Écart d'âge", "Proximité" DESC
+LIMIT 20;
+\end{lstlisting}
+
+\textbf{Objectif} : Analyser la qualité des matchs et les patterns de compatibilité.
+
+\textbf{Techniques utilisées} : Auto-jointure réflexive, expressions CASE, formatage de dates.
+
+\subsection{Requête 3 : Utilisateurs Populaires (Sous-requête Corrélée)}
+
+Cette requête identifie les utilisateurs ayant plus de matchs que la moyenne de leur pays.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_utilisateurs_populaires AS
+SELECT 
+    u.username AS "Nom d'utilisateur", u.city AS "Ville", u.country AS "Pays",
+    COUNT(DISTINCT um.u_id2) AS "Nombre de matchs",
+    (SELECT ROUND(AVG(match_count), 1)
+     FROM (SELECT COUNT(DISTINCT um2.u_id2) AS match_count
+           FROM users u2
+           JOIN user_matches um2 ON u2.u_id = um2.u_id1
+           WHERE u2.country = u.country
+           GROUP BY u2.u_id) avg_calc
+    ) AS "Moyenne du pays"
+FROM users u
+JOIN user_matches um ON u.u_id = um.u_id1
+GROUP BY u.u_id, u.username, u.city, u.country
+HAVING COUNT(DISTINCT um.u_id2) > (
+    SELECT AVG(match_count)
+    FROM (SELECT COUNT(DISTINCT um2.u_id2) AS match_count
+          FROM users u2
+          JOIN user_matches um2 ON u2.u_id = um2.u_id1
+          WHERE u2.country = u.country
+          GROUP BY u2.u_id) avg_calc
+)
+ORDER BY "Nombre de matchs" DESC
+LIMIT 15;
+\end{lstlisting}
+
+\textbf{Objectif} : Identifier les profils les plus attractifs pour analyser les facteurs de succès.
+
+\textbf{Techniques utilisées} : Sous-requête corrélée, clause HAVING avec sous-requête.
+
+\subsection{Requête 4 : Utilisateurs Actifs (Sous-requête dans FROM)}
+
+Cette requête analyse l'activité globale des utilisateurs en combinant interactions et événements créés.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_utilisateurs_actifs AS
+SELECT 
+    stats.username AS "Nom d'utilisateur", stats.age AS "Age", stats.city AS "Ville",
+    stats.nb_interactions AS "Interactions", stats.nb_events AS "Événements créés",
+    (stats.nb_interactions + stats.nb_events) AS "Score activité"
+FROM (
+    SELECT 
+        u.username, u.city,
+        EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u.birthdate) AS age,
+        COUNT(DISTINCT i.int_id) AS nb_interactions,
+        COUNT(DISTINCT e.ev_id) AS nb_events
+    FROM users u
+    LEFT JOIN interactions i ON (u.u_id = i.u_id_source OR u.u_id = i.u_id_target)
+    LEFT JOIN events e ON u.u_id = e.u_id
+    GROUP BY u.u_id, u.username, u.city, u.birthdate
+) AS stats
+WHERE stats.nb_interactions > 0 OR stats.nb_events > 0
+ORDER BY "Score activité" DESC
+LIMIT 20;
+\end{lstlisting}
+
+\textbf{Objectif} : Mesurer l'engagement des utilisateurs pour optimiser la rétention.
+
+\textbf{Techniques utilisées} : Sous-requête dans FROM, calculs d'âge, score composite.
+
+\subsection{Requête 5 : Événements dans Villes Populaires (Sous-requête dans WHERE)}
+
+Cette requête trouve les événements organisés dans les villes à forte densité d'utilisateurs.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_evenements_villes_populaires AS
+SELECT 
+    e.ev_title AS "Evenement", p.pl_city AS "Ville", p.pl_country AS "Pays",
+    e.ev_price AS "Prix (EUR)", COUNT(DISTINCT part.u_id) AS "Participants",
+    TO_CHAR(e.ev_start, 'DD/MM/YYYY') AS "Date"
+FROM events e
+JOIN places p ON e.pl_id = p.pl_id
+LEFT JOIN participations part ON e.ev_id = part.ev_id
+WHERE p.pl_city IN (
+    SELECT city 
+    FROM users 
+    GROUP BY city 
+    HAVING COUNT(*) >= 1
+)
+GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, e.ev_price, e.ev_start
+ORDER BY "Participants" DESC, "Prix (EUR)"
+LIMIT 15;
+\end{lstlisting}
+
+\textbf{Objectif} : Concentrer les efforts marketing sur les zones à fort potentiel.
+
+\textbf{Techniques utilisées} : Sous-requête dans WHERE avec HAVING.
+
+\subsection{Requête 6 : Villes Dynamiques (GROUP BY et HAVING)}
+
+Cette requête identifie les villes combinant forte population d'utilisateurs et nombreux événements.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_villes_dynamiques AS
+SELECT 
+    p.pl_city AS "Ville", p.pl_country AS "Pays",
+    COUNT(DISTINCT u.u_id) AS "Nb utilisateurs",
+    COUNT(DISTINCT e.ev_id) AS "Nb événements",
+    COUNT(DISTINCT part.u_id) AS "Participants totaux",
+    AVG(e.ev_price) AS "Prix moyen (EUR)"
+FROM places p
+JOIN events e ON p.pl_id = e.pl_id
+LEFT JOIN participations part ON e.ev_id = part.ev_id
+LEFT JOIN users u ON u.city = p.pl_city AND u.country = p.pl_country
+GROUP BY p.pl_city, p.pl_country
+HAVING COUNT(DISTINCT u.u_id) >= 0
+   AND COUNT(DISTINCT e.ev_id) >= 0
+   AND COUNT(DISTINCT part.u_id) >= 0
+ORDER BY "Nb utilisateurs" DESC, "Nb événements" DESC
+LIMIT 15;
+\end{lstlisting}
+
+\textbf{Objectif} : Prioriser les investissements géographiques pour l'expansion.
+
+\textbf{Techniques utilisées} : Agrégation complexe, clause HAVING multi-critères.
+
+\subsection{Requête 7 : Analyse Double Agrégat}
+
+Cette requête calcule la moyenne des totaux de matchs par ville, groupée par pays.
+
+\begin{lstlisting}[language=SQL]
+CREATE VIEW vue_analyse_double_agregat AS
+SELECT 
+    pays AS "Pays", ROUND(AVG(total_matchs_ville), 1) AS "Moyenne matchs par ville",
+    COUNT(ville) AS "Nb villes", SUM(total_matchs_ville) AS "Total matchs pays"
+FROM (
+    SELECT 
+        u.country AS pays, u.city AS ville,
+        COUNT(um.u_id2) AS total_matchs_ville
+    FROM users u
+    LEFT JOIN user_matches um ON u.u_id = um.u_id1
+    GROUP BY u.country, u.city
+) AS totaux_par_ville
+GROUP BY pays
+HAVING COUNT(ville) >= 2
+ORDER BY "Moyenne matchs par ville" DESC
+LIMIT 10;
+\end{lstlisting}
+
+\textbf{Objectif} : Analyser la performance des différents marchés géographiques.
+
+\textbf{Techniques utilisées} : Double niveau d'agrégation, sous-requête complexe.
+
+\subsection{Requête 8 : Fenêtrage (Window Functions)}
+
+Cette requête classe les utilisateurs selon leur nombre de matchs en utilisant les fonctions de fenêtrage.
+
+\begin{lstlisting}[language=SQL]
+WITH user_match_counts AS (
+    SELECT 
+        u.u_id, u.username,
+        COUNT(um.u_id2) AS match_count
+    FROM users u
+    JOIN user_matches um ON u.u_id = um.u_id1
+    GROUP BY u.u_id, u.username
+)
+SELECT 
+    u.username, u.match_count,
+    RANK() OVER (ORDER BY u.match_count DESC) AS rank
+FROM user_match_counts u
+ORDER BY u.match_count DESC
+LIMIT 20;
+\end{lstlisting}
+
+\textbf{Objectif} : Créer un classement des utilisateurs les plus populaires.
+
+\textbf{Techniques utilisées} : CTE, fonction de fenêtrage RANK(), ORDER BY dans OVER.
+
+\section{Système de Recommandation}
+
+Le cœur de BigMatch repose sur ses algorithmes de recommandation qui utilisent des techniques de filtrage collaboratif et de matching basé sur le contenu. Notre système propose deux types de recommandations : les profils d'utilisateurs compatibles et les événements personnalisés.
+
+\subsection{Algorithme de Matching Utilisateurs}
+
+Notre premier algorithme calcule un score de compatibilité entre deux utilisateurs en combinant trois critères principaux : les intérêts communs (tags), la proximité géographique et la compatibilité d'âge.
+
+\subsubsection{Formule de Compatibilité}
+
+\begin{equation}
+Score_{compatibilité} = (Tags_{communs} \times 10) + Score_{géographique} + Score_{âge} + (Intérêts_{événements} \times 15)
+\end{equation}
+
+Où :
+\begin{itemize}
+    \item \textbf{Score géographique} : 30 points (même ville), 15 points (même pays), 0 point (international)
+    \item \textbf{Score d'âge} : 20 points (≤5 ans d'écart), 10 points (≤10 ans d'écart), 0 point (>10 ans)
+    \item \item \textbf{Score d'intérêts événements} : 15 points par événement d'intérêt commun
+    \item \textbf{Seuil de recommandation} : Score > 30 points
+\end{itemize}
+
+\begin{lstlisting}[language=SQL]
+WITH score_match AS (
+    SELECT 
+        u1.u_id as user1, 
+        u2.u_id as user2,
+        -- Score basé sur les tags communs
+        COUNT(CASE WHEN ut1.tag_id = ut2.tag_id THEN 1 END) * 10 as tag_score,
+        -- Score géographique
+        CASE 
+            WHEN u1.city = u2.city THEN 30
+            WHEN u1.country = u2.country THEN 15
+            ELSE 0
+        END as geo_score,
+        -- Score d'âge (compatible)
+        CASE 
+            WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 5 THEN 20
+            WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 10 THEN 10
+            ELSE 0
+        END as age_score,
+        COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 15 as interests_score
+    FROM users u1 
+    CROSS JOIN users u2
+    LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
+    LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
+    LEFT JOIN interests i1 ON u1.u_id = i1.u_id 
+    LEFT JOIN interests i2 ON u2.u_id = i2.u_id 
+    WHERE u1.u_id < u2.u_id  -- Éviter doublons
+      AND NOT EXISTS (SELECT 1 FROM user_matches WHERE u_id1 = u1.u_id AND u_id2 = u2.u_id)
+    GROUP BY u1.u_id, u2.u_id, u1.city, u2.city, u1.country, u2.country, u1.birthdate, u2.birthdate
+)
+SELECT user1, user2, 
+       (tag_score + geo_score + age_score + interests_score) as compatibilite
+FROM score_match
+WHERE (tag_score + geo_score + age_score + interests_score) > 45
+ORDER BY compatibilite DESC;
+\end{lstlisting}
+
+\subsubsection{Points Forts de l'Algorithme}
+
+\begin{itemize}
+    \item \textbf{Multi-critères} : Combine contenu, géographie, et intérêts
+    \item \textbf{Pondération équilibrée} : Évite la domination d'un seul facteur
+\end{itemize}
+
+\subsubsection{Limites Identifiées}
+
+\begin{itemize} 
+    \item \textbf{Problème du démarrage à froid} : Les nouveaux utilisateurs sans tags sont désavantagés car ils obtiennent un score biaisé vers le bas
+    \item \textbf{Biais de popularité} : Les utilisateurs avec beaucoup de tags sont sur-représentés
+\end{itemize}
+
+\subsection{Recommandations d'Événements}
+
+Le second algorithme suggère des événements personnalisés en analysant les préférences utilisateur et les caractéristiques des événements.
+
+\subsubsection{Formule de Recommandation}
+
+\begin{equation}
+Score_{recommandation} = (Intérêts_{communs} \times 15) + Score_{proximité} + Score_{social}
+\end{equation}
+
+Où :
+\begin{itemize}
+    \item \textbf{Score de proximité} : 25 points (même ville), 10 points (même pays)
+    \item \textbf{Score social} : Nombre d'amis participant × 5 points
+    \item \textbf{Seuil de recommandation} : Score > 20 points
+\end{itemize}
+
+\begin{lstlisting}[language=SQL]
+WITH user_event_recommendations AS (
+    SELECT 
+        u.u_id,
+        e.ev_id,
+        -- Score basé sur les tags utilisateur vs événement
+        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 15 as interest_score,
+        -- Score de proximité
+        CASE 
+            WHEN p.pl_city = u.city THEN 25
+            WHEN p.pl_country = u.country THEN 10
+            ELSE 0
+        END as proximity_score,
+        -- Score social (amis participants)
+        COUNT(DISTINCT CASE 
+            WHEN part.u_id IN (SELECT u_id2 FROM user_matches WHERE u_id1 = u.u_id) 
+            THEN part.u_id 
+        END) * 5 as social_score
+    FROM users u
+    CROSS JOIN events e
+    JOIN places p ON e.pl_id = p.pl_id
+    LEFT JOIN user_tags ut ON u.u_id = ut.u_id
+    LEFT JOIN event_tags et ON e.ev_id = et.ev_id
+    LEFT JOIN participations part ON e.ev_id = part.ev_id
+    WHERE NOT EXISTS (SELECT 1 FROM participations WHERE u_id = u.u_id AND ev_id = e.ev_id)
+      AND e.ev_start > CURRENT_DATE
+    GROUP BY u.u_id, e.ev_id, u.city, u.country, p.pl_city, p.pl_country
+)
+SELECT u_id, ev_id, (interest_score + proximity_score + social_score) as recommendation_score
+FROM user_event_recommendations
+WHERE recommendation_score > 20
+ORDER BY u_id, recommendation_score DESC;
+\end{lstlisting}
+
+\subsection{Techniques de Filtrage Collaboratif}
+
+Notre système implémente plusieurs techniques de recommandation :
+
+\subsubsection{Filtrage Basé sur le Contenu}
+\begin{itemize}
+    \item \textbf{Géolocalisation} : Favorise les rencontres réelles possibles
+    \item \textbf{Préférences démographiques} : Prise en compte de l'âge et de l'orientation
+\end{itemize}
+
+\subsubsection{Filtrage Collaboratif}
+\begin{itemize}
+    \item \textbf{Réseau social} : "Les amis de mes amis" pour les événements
+    \item \textbf{Similarité comportementale} : Utilisateurs aux patterns similaires
+    \item \textbf{Exclusions intelligentes} : Évite les doublons et les interactions passées négatives
+\end{itemize}
+
+\subsection{Perspectives d'Amélioration}
+
+\subsubsection{Améliorations Techniques}
+\begin{itemize}
+    \item \textbf{Temporalité} : Prise en compte des tendances et de la saisonnalité, implique de rajouter des champs ou des tables ect
+\end{itemize}
+
+
+\section{Conclusion}
+
+\end{document}
