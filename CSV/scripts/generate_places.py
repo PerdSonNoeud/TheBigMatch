@@ -2,63 +2,36 @@ import csv
 import random
 
 
-def generate_random_places(num_places):
-    place_names = [
-        "Central Park", "Eiffel Tower", "Louvre Museum", "Sydney Opera House",
-        "Tokyo Tower", "Colosseum", "Burj Khalifa", "Statue of Liberty",
-        "Great Wall of China", "Santorini", "Acropolis of Athens",
-        "Machu Picchu", "Grand Canyon", "Niagara Falls", "Stonehenge",
-        "Taj Mahal", "Christ the Redeemer", "Big Ben", "Pyramids of Giza",
-        "Mount Fuji", "Sagrada Familia", "Golden Gate Bridge", "Times Square"
-    ]
-
-    addresses = [
-        "59th St to 110th St", "Champ de Mars, 5 Avenue Anatole France",
-        "Rue de Rivoli", "Bennelong Point", "4 Chome-2-8 Shibakoen",
-        "Piazza del Colosseo, 1", "1 Sheikh Mohammed bin Rashid Blvd",
-        "Liberty Island", "Huairou District", "Thira", "Akrotiri",
-        "Dionysiou Areopagitou 1", "Calle Sinchi Roca", "3325 W Rim Dr",
-        "Niagara Parkway", "Amesbury Down", "Agra Fort", "Parque Nacional da Tijuca",
-        "Westminster", "Giza Plateau", "Fuji Five Lakes", "Carrer de Mallorca, 401",
-        "Golden Gate Bridge", "Manhattan"
-    ]
-
-    cities = [
-        "New York", "Paris", "Sydney", "Tokyo", "Rome",
-        "Dubai", "Beijing", "Santorini", "Athens", "Lima",
-        "Phoenix", "Niagara Falls", "London", "Cairo",
-        "Tokyo", "Barcelona", "San Francisco", "New York"
-    ]
-
-    countries = [
-        "USA", "France", "Australia", "Japan", "Italy",
-        "UAE", "China", "Greece", "Peru", "Canada",
-        "UK", "Egypt", "Brazil", "Spain", "Mexico",
-        "India", "Argentina", "South Africa", "Russia",
-        "Germany", "Netherlands", "Sweden", "Norway", "Finland",
-        "Denmark", "Belgium", "Switzerland", "Austria",
-        "Portugal", "Ireland", "Poland", "Czech Republic"
-    ]
-
-    types = [
-        "Park", "Landmark", "Museum", "Theater",
-        "Historical Site", "Skyscraper", "Monument", "Island",
-        "Waterfall", "Canyon", "Bridge", "Square",
-        "Temple", "Palace", "Fortress", "Gallery",
+def generate_random_places():
+    place_infos = [
+        ("Central Park", "59th St to 110th St", "New York", "USA", "Park", 100000),
+        ("Eiffel Tower", "Champ de Mars, 5 Avenue Anatole France", "Paris", "France", "Landmark", 5000),
+        ("Louvre Museum", "Rue de Rivoli", "Paris", "France", "Museum", 15000),
+        ("Sydney Opera House", "Bennelong Point", "Sydney", "Australia", "Theater", 5700),
+        ("Tokyo Tower", "4 Chome-2-8 Shibakoen", "Tokyo", "Japan", "Skyscraper", 4000),
+        ("Colosseum", "Piazza del Colosseo", "Rome", "Italy", "Historical Site", 50000),
+        ("Burj Khalifa", "1 Sheikh Mohammed bin Rashid Blvd", "Dubai", "UAE", "Skyscraper", 35000),
+        ("Statue of Liberty", "Liberty Island", "New York", "USA", "Monument", 10000),
+        ("Great Wall of China", "Huairou District", "Beijing", "China", "Historical Site", 500000),
+        ("Santorini", "Thira", "Santorini", "Greece", "Island", 15000),
+        ("Acropolis of Athens", "Acropolis Hill", "Athens", "Greece", "Historical Site", 20000),
+        ("Machu Picchu", "Aguas Calientes", "Cusco Region", "Peru", "Historical Site", 2500),
+        ("Grand Canyon", "Grand Canyon Village", "Arizona", "USA", "Canyon", 100000),
+        ("Niagara Falls", "6650 Niagara Pkwy", "Niagara Falls", "Canada", "Waterfall", 50000),
+        ("Stonehenge", "Amesbury", "Wiltshire", "UK", "Monument", 1000),
+        ("Taj Mahal", "Dharmapuri, Forest Colony", "Agra", "India", "Palace", 25000),
+        ("Christ the Redeemer", "Parque Nacional da Tijuca", "Rio de Janeiro", "Brazil", "Monument", 15000),
+        ("Big Ben", "Westminster", "London", "UK", "Landmark", 3000),
+        ("Pyramids of Giza", "Al Haram", "Giza", "Egypt", "Historical Site", 20000),
+        ("Mount Fuji", "Fujinomiya", "Shizuoka", "Japan", "Landmark", 10000),
+        ("Sagrada Familia", "Carrer de Mallorca, 401", "Barcelona", "Spain", "Temple", 9000),
+        ("Golden Gate Bridge", "Golden Gate Bridge", "San Francisco", "USA", "Bridge", 100000),
+        ("Times Square", "Manhattan", "New York", "USA", "Square", 250000)
     ]
 
     places = []
-    for _ in range(num_places):
-        # Randomly select an index for each attribute
-        index = random.randint(0, len(place_names) - 1)
-
-        name = place_names[index]
-        address = addresses[index]
-        city = cities[index]
-        country = countries[index]
-        place_type = types[index]
-
-        capacity = random.randint(100, 10000)  # Random capacity between 100 and 10,000
+    for i in range(len(place_infos)):
+        name, address, city, country, place_type, capacity = place_infos[i]
         availability = random.choice([True, False])  # Random availability
 
         places.append(
@@ -78,7 +51,5 @@ def write_places_to_csv(places, filename):
 
 
 if __name__ == "__main__":
-    num_places = 100  # Specify the number of places to generate
-    places = generate_random_places(num_places)
+    places = generate_random_places()
     write_places_to_csv(places, "../output/places.csv")  # Output to places.csv
-

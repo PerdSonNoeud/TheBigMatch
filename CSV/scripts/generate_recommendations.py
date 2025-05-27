@@ -10,7 +10,7 @@ RECOMMENDATION_TYPES = ['user', 'event']
 
 
 # Function to generate random recommendations
-# TODO : No randomness, just use the same user and event IDs as in other files
+# TODO : No randomness
 def generate_recommendations():
     recommendations = []
     for _ in range(NUM_RECOMMENDATIONS):
