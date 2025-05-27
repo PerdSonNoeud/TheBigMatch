@@ -128,270 +128,43 @@ Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classi
     \item Le filtrage et la recherche
 \end{itemize}
 
+\section{Limitations et Contraintes}
 
-% ...existing code...
+\subsection{Limitations Techniques}
+
 
 \section{Requêtes Implémentées}
 
-Cette section présente les 12 requêtes SQL développées pour répondre aux différentes contraintes techniques imposées. Chaque requête illustre une technique spécifique et répond à un besoin métier concret de l'application BigMatch.
+\subsection{Requête Multi-Tables}
 
-\subsection{Requête 1 : Analyse des Événements Populaires par Ville}
-
-\textbf{Contrainte technique :} Utilisation de 3+ tables avec jointures complexes
-
-\textbf{Objectif métier :} Identifier les événements les plus populaires par ville avec des statistiques détaillées pour orienter les stratégies marketing et l'organisation d'événements.
+Cette requête illustre les jointures complexes en récupérant les événements avec leurs lieux et tags :
 
 \begin{lstlisting}[language=SQL]
-WITH statistiques_events AS (
-    SELECT 
-        e.ev_id, e.ev_title, p.pl_city, p.pl_country, p.pl_type, e.ev_price,
-        COUNT(DISTINCT part.u_id) AS nb_participants,
-        COUNT(DISTINCT i.u_id) AS nb_interesses,
-        ROUND(AVG(EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u.birthdate)), 1) AS age_moyen_participants,
-        ROUND((COUNT(DISTINCT part.u_id) * 100.0 / NULLIF(p.pl_capacity, 0)), 2) AS taux_remplissage_pct
-    FROM events e
-    JOIN places p ON e.pl_id = p.pl_id
-    LEFT JOIN participations part ON e.ev_id = part.ev_id
-    LEFT JOIN interests i ON e.ev_id = i.ev_id
-    LEFT JOIN users u ON part.u_id = u.u_id
-    WHERE p.pl_country = :'pays_analyse'
-    GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, p.pl_type, e.ev_price, p.pl_capacity
-)
-SELECT pl_city AS "Ville", pl_type AS "Type de lieu", ev_title AS "Evenement",
-       nb_participants AS "Participants", nb_interesses AS "Interesses",
-       taux_remplissage_pct || '%' AS "Taux remplissage",
-       age_moyen_participants AS "Age moyen", ev_price || 'EUR' AS "Prix"
-FROM statistiques_events
-WHERE nb_participants > 0
-ORDER BY nb_participants DESC, taux_remplissage_pct DESC;
-\end{lstlisting}
-
-\textbf{Utilité business :} Cette requête permet aux organisateurs d'événements de comprendre quels types d'événements attirent le plus de participants dans chaque ville, facilitant ainsi la planification d'événements futurs et l'allocation des ressources.
-
-\subsection{Requête 2 : Matchs Mutuels entre Utilisateurs}
-
-\textbf{Contrainte technique :} Auto-jointure (requête réflexive)
-
-\textbf{Objectif métier :} Identifier les correspondances bidirectionnelles où deux utilisateurs se sont mutuellement "matchés", indiquant un intérêt mutuel fort.
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    u1.username AS "Utilisateur 1", u1.city AS "Ville 1",
-    u2.username AS "Utilisateur 2", u2.city AS "Ville 2",
-    TO_CHAR(um1.match_date, 'DD/MM/YYYY') AS "Date match 1",
-    TO_CHAR(um2.match_date, 'DD/MM/YYYY') AS "Date match 2",
-    CASE 
-        WHEN u1.city = u2.city THEN 'Même ville'
-        WHEN u1.country = u2.country THEN 'Même pays'
-        ELSE 'International'
-    END AS "Proximité",
-    ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) AS "Écart d'âge"
-FROM user_matches um1
-JOIN user_matches um2 ON um1.u_id1 = um2.u_id2 AND um1.u_id2 = um2.u_id1
-JOIN users u1 ON um1.u_id1 = u1.u_id
-JOIN users u2 ON um1.u_id2 = u2.u_id
-WHERE um1.u_id1 < um1.u_id2
-ORDER BY "Écart d'âge", "Proximité" DESC;
-\end{lstlisting}
-
-\textbf{Utilité business :} Ces matchs mutuels représentent les connexions les plus prometteuses de la plateforme. L'analyse de ces données aide à comprendre les patterns de matching réussis et à améliorer l'algorithme de recommandation.
-
-\subsection{Requête 3 : Utilisateurs Populaires par Pays}
-
-\textbf{Contrainte technique :} Sous-requête corrélée
-
-\textbf{Objectif métier :} Identifier les utilisateurs qui ont plus de matchs que la moyenne de leur pays, révélant les profils les plus attractifs par région.
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    u.username AS "Nom d'utilisateur", u.city AS "Ville", u.country AS "Pays", 
-    COUNT(DISTINCT um.u_id2) AS "Nombre de matchs",
-    (SELECT ROUND(AVG(match_count), 1)
-     FROM (SELECT COUNT(DISTINCT um2.u_id2) AS match_count
-           FROM users u2 JOIN user_matches um2 ON u2.u_id = um2.u_id1
-           WHERE u2.country = u.country
-           GROUP BY u2.u_id) avg_calc
-    ) AS "Moyenne du pays"
-FROM users u
-JOIN user_matches um ON u.u_id = um.u_id1
-GROUP BY u.u_id, u.username, u.city, u.country
-HAVING COUNT(DISTINCT um.u_id2) > (
-    SELECT AVG(match_count)
-    FROM (SELECT COUNT(DISTINCT um2.u_id2) AS match_count
-          FROM users u2 JOIN user_matches um2 ON u2.u_id = um2.u_id1
-          WHERE u2.country = u.country
-          GROUP BY u2.u_id) avg_calc
-)
-ORDER BY "Nombre de matchs" DESC;
-\end{lstlisting}
-
-\textbf{Utilité business :} Cette analyse permet d'identifier les "super-utilisateurs" qui pourraient servir de modèles pour optimiser les profils d'autres utilisateurs et comprendre les facteurs de succès par marché géographique.
-
-\subsection{Requête 4 : Utilisateurs les Plus Actifs}
-
-\textbf{Contrainte technique :} Sous-requête dans le FROM
-
-\textbf{Objectif métier :} Analyser l'engagement des utilisateurs en combinant leurs interactions sociales et leur création d'événements.
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    stats.username AS "Nom d'utilisateur", stats.age AS "Age",
-    stats.city AS "Ville", stats.nb_interactions AS "Interactions",
-    stats.nb_events AS "Événements créés",
-    (stats.nb_interactions + stats.nb_events) AS "Score activité"
-FROM (
-    SELECT 
-        u.username, u.city,
-        EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u.birthdate) AS age,
-        COUNT(DISTINCT i.int_id) AS nb_interactions,
-        COUNT(DISTINCT e.ev_id) AS nb_events
-    FROM users u
-    LEFT JOIN interactions i ON (u.u_id = i.u_id_source OR u.u_id = i.u_id_target)
-    LEFT JOIN events e ON u.u_id = e.u_id
-    GROUP BY u.u_id, u.username, u.city, u.birthdate
-) AS stats
-WHERE stats.nb_interactions > 0 OR stats.nb_events > 0
-ORDER BY "Score activité" DESC;
-\end{lstlisting}
-
-\textbf{Utilité business :} Identifier les utilisateurs les plus engagés permet de développer des programmes de fidélisation ciblés et de comprendre les comportements qui génèrent le plus de valeur sur la plateforme.
-
-\subsection{Requête 5 : Événements dans les Villes Populaires}
-
-\textbf{Contrainte technique :} Sous-requête dans le WHERE
-
-\textbf{Objectif métier :} Concentrer l'analyse sur les événements organisés dans les villes avec une forte densité d'utilisateurs.
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    e.ev_title AS "Evenement", p.pl_city AS "Ville", p.pl_country AS "Pays",
-    e.ev_price AS "Prix (EUR)", COUNT(DISTINCT part.u_id) AS "Participants",
-    TO_CHAR(e.ev_start, 'DD/MM/YYYY') AS "Date"
+SELECT e.ev_id, e.ev_title, p.pl_name, p.pl_city, 
+       t.tag_name, t.tag_category
 FROM events e
 JOIN places p ON e.pl_id = p.pl_id
-LEFT JOIN participations part ON e.ev_id = part.ev_id
-WHERE p.pl_city IN (
-    SELECT city 
-    FROM users 
-    GROUP BY city 
-    HAVING COUNT(*) >= 1
-)
-GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, e.ev_price, e.ev_start
-ORDER BY "Participants" DESC, "Prix (EUR)";
+JOIN event_tags et ON e.ev_id = et.ev_id
+JOIN tags t ON et.tag_id = t.tag_id
+ORDER BY e.ev_title;
 \end{lstlisting}
 
-\textbf{Utilité business :} Cette requête aide à prioriser les investissements marketing et les partenariats dans les zones géographiques avec le plus fort potentiel de croissance.
+\textbf{Utilité} : Permet d'afficher des événements enrichis avec leurs informations de localisation et de catégorisation pour l'interface utilisateur.
 
-\subsection{Requête 6 : Villes Dynamiques}
+\subsection{Auto-Jointure}
 
-\textbf{Contrainte technique :} GROUP BY et HAVING avec agrégats multiples
-
-\textbf{Objectif métier :} Identifier les villes qui combinent un grand nombre d'utilisateurs et une forte activité événementielle.
+Cette requête trouve les utilisateurs partageant la même ville :
 
 \begin{lstlisting}[language=SQL]
-SELECT 
-    p.pl_city AS "Ville", p.pl_country AS "Pays",
-    COUNT(DISTINCT u.u_id) AS "Nb utilisateurs",
-    COUNT(DISTINCT e.ev_id) AS "Nb événements",
-    COUNT(DISTINCT part.u_id) AS "Participants totaux",
-    AVG(e.ev_price) AS "Prix moyen (EUR)"
-FROM places p
-JOIN events e ON p.pl_id = e.pl_id
-LEFT JOIN participations part ON e.ev_id = part.ev_id
-LEFT JOIN users u ON u.city = p.pl_city AND u.country = p.pl_country
-GROUP BY p.pl_city, p.pl_country
-HAVING COUNT(DISTINCT u.u_id) >= 0 
-   AND COUNT(DISTINCT e.ev_id) >= 0
-   AND COUNT(DISTINCT part.u_id) >= 0
-ORDER BY "Nb utilisateurs" DESC, "Nb événements" DESC;
+SELECT u1.u_id AS user1_id, u1.username AS user1_name, 
+       u2.u_id AS user2_id, u2.username AS user2_name,
+       u1.city AS shared_city
+FROM users u1
+JOIN users u2 ON u1.city = u2.city AND u1.u_id < u2.u_id
+ORDER BY u1.city, u1.username, u2.username;
 \end{lstlisting}
 
-\textbf{Utilité business :} Cette analyse permet d'identifier les marchés les plus matures et de comprendre la corrélation entre la taille de la communauté d'utilisateurs et le dynamisme événementiel.
-
-\subsection{Requête 7 : Analyse Double Agrégat par Pays}
-
-\textbf{Contrainte technique :} Double agrégation (agrégat d'agrégats)
-
-\textbf{Objectif métier :} Calculer pour chaque pays la moyenne des totaux de matchs par ville, permettant une analyse comparative internationale.
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    pays AS "Pays",
-    ROUND(AVG(total_matchs_ville), 1) AS "Moyenne matchs par ville",
-    COUNT(ville) AS "Nb villes",
-    SUM(total_matchs_ville) AS "Total matchs pays"
-FROM (
-    SELECT 
-        u.country AS pays, u.city AS ville,
-        COUNT(um.u_id2) AS total_matchs_ville
-    FROM users u
-    LEFT JOIN user_matches um ON u.u_id = um.u_id1
-    GROUP BY u.country, u.city
-) AS totaux_par_ville
-GROUP BY pays
-HAVING COUNT(ville) >= 2
-ORDER BY "Moyenne matchs par ville" DESC;
-\end{lstlisting}
-
-\textbf{Utilité business :} Cette métrique permet de comparer l'efficacité de la plateforme entre différents pays et d'identifier les marchés où l'algorithme de matching fonctionne le mieux.
-
-\subsection{Requête 8 : Classement par Fenêtrage}
-
-\textbf{Contrainte technique :} Fonctions de fenêtrage (RANK, ROW_NUMBER)
-
-\textbf{Objectif métier :} Établir un classement des utilisateurs par nombre de matchs avec gestion des égalités.
-
-\begin{lstlisting}[language=SQL]
-WITH user_match_counts AS (
-    SELECT 
-        u.u_id, u.username,
-        COUNT(um.u_id2) AS match_count
-    FROM users u
-    JOIN user_matches um ON u.u_id = um.u_id1
-    GROUP BY u.u_id, u.username
-)
-SELECT 
-    u.username, u.match_count,
-    RANK() OVER (ORDER BY u.match_count DESC) AS rank,
-    ROW_NUMBER() OVER (ORDER BY u.match_count DESC, u.username) AS row_num,
-    PERCENT_RANK() OVER (ORDER BY u.match_count) AS percentile
-FROM user_match_counts u
-ORDER BY u.match_count DESC;
-\end{lstlisting}
-
-\textbf{Utilité business :} Ce classement peut être utilisé pour créer des systèmes de gamification, identifier les utilisateurs à récompenser, et segmenter la base utilisateurs pour des campagnes marketing ciblées.
-
-\subsection{Requête 9A : Condition de Totalité (Sous-requêtes Corrélées)}
-
-\textbf{Contrainte technique :} Sous-requêtes corrélées exprimant une condition de totalité
-
-\textbf{Objectif métier :} Identifier les utilisateurs dont tous les tags d'intérêt sont représentés dans au moins un événement de leur ville.
-
-\begin{lstlisting}[language=SQL]
-SELECT u.username, u.city, u.country,
-       COUNT(DISTINCT ut.tag_id) AS "Nb tags utilisateur"
-FROM users u
-JOIN user_tags ut ON u.u_id = ut.u_id
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM user_tags ut2
-    WHERE ut2.u_id = u.u_id
-      AND NOT EXISTS (
-          SELECT 1
-          FROM events e
-          JOIN places p ON e.pl_id = p.pl_id
-          JOIN event_tags et ON e.ev_id = et.ev_id
-          WHERE p.pl_city = u.city 
-            AND p.pl_country = u.country
-            AND et.tag_id = ut2.tag_id
-      )
-)
-GROUP BY u.u_id, u.username, u.city, u.country
-ORDER BY u.city, u.username;
-\end{lstlisting}
-
-
-\textbf{Utilité business :} Ces requêtes identifient les utilisateurs parfaitement "servis" par l'offre événementielle locale, permettant de détecter les lacunes dans l'offre d'événements par ville et type d'intérêt.
+\textbf{Utilité} : Base pour les recommandations géographiques et l'identification de communautés locales.
 
 \section{Système de Recommandation}
 
