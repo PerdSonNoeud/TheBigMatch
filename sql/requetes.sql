@@ -318,20 +318,25 @@ WITH score_match AS (
             WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 5 THEN 20
             WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 10 THEN 10
             ELSE 0
-        END as age_score
+        END as age_score,
+        -- Score d'interet 
+         COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 15 as interests_score
     FROM users u1 
-    CROSS JOIN users u2 -- CROSS JOIN pour comparer tous les utilisateurs 
+    CROSS JOIN users u2
     LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
     LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
-    WHERE u1.u_id != u2.u_id
-      AND u1.u_id NOT IN (SELECT u_id1 FROM user_matches WHERE u_id2 = u2.u_id) -- Pas déjà matchés
+    LEFT JOIN interests i1 ON u1.u_id = i1.u_id 
+    LEFT JOIN interests i2 ON u2.u_id = i2.u_id 
+    WHERE u1.u_id < u2.u_id
+      AND NOT EXISTS (SELECT 1 FROM user_matches WHERE u_id1 = u1.u_id AND u_id2 = u2.u_id)
     GROUP BY u1.u_id, u2.u_id, u1.city, u2.city, u1.country, u2.country, u1.birthdate, u2.birthdate
 )
 
-SELECT user1, user2, (tag_score + geo_score + age_score) as compabalite
+SELECT user1, user2, 
+       (tag_score + geo_score + age_score + interests_score) as compatibilite 
 FROM score_match
-WHERE (tag_score + geo_score + age_score) > 30  -- Un bon score de compatibilité
-ORDER BY compabalite DESC;
+WHERE (tag_score + geo_score + age_score + interests_score) > 80  
+ORDER BY compatibilite DESC;
 
 --=====================================================
 -- MEME CHOSE AVEC LES EVENEMENTS

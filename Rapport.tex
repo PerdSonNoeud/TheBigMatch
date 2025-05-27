@@ -33,7 +33,7 @@
 Système de Recommandation pour Application de Rencontres}}
 \author{Cristophe Jin \& Mathéo Piget\\
 Licence 3 Informatique - Université Paris Cité}
-\date{Semestre 6 - 2025}
+\date{Semestre 6--2025}
 
 \begin{document}
 
@@ -177,13 +177,14 @@ Notre premier algorithme calcule un score de compatibilité entre deux utilisate
 \subsubsection{Formule de Compatibilité}
 
 \begin{equation}
-Score_{compatibilité} = (Tags_{communs} \times 10) + Score_{géographique} + Score_{âge}
+Score_{compatibilité} = (Tags_{communs} \times 10) + Score_{géographique} + Score_{âge} + (Intérêts_{événements} \times 15)
 \end{equation}
 
 Où :
 \begin{itemize}
     \item \textbf{Score géographique} : 30 points (même ville), 15 points (même pays), 0 point (international)
     \item \textbf{Score d'âge} : 20 points (≤5 ans d'écart), 10 points (≤10 ans d'écart), 0 point (>10 ans)
+    \item \item \textbf{Score d'intérêts événements} : 15 points par événement d'intérêt commun
     \item \textbf{Seuil de recommandation} : Score > 30 points
 \end{itemize}
 
@@ -205,25 +206,29 @@ WITH score_match AS (
             WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 5 THEN 20
             WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 10 THEN 10
             ELSE 0
-        END as age_score
+        END as age_score,
+        COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 15 as interests_score
     FROM users u1 
     CROSS JOIN users u2
     LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
     LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
+    LEFT JOIN interests i1 ON u1.u_id = i1.u_id 
+    LEFT JOIN interests i2 ON u2.u_id = i2.u_id 
     WHERE u1.u_id < u2.u_id  -- Éviter doublons
       AND NOT EXISTS (SELECT 1 FROM user_matches WHERE u_id1 = u1.u_id AND u_id2 = u2.u_id)
     GROUP BY u1.u_id, u2.u_id, u1.city, u2.city, u1.country, u2.country, u1.birthdate, u2.birthdate
 )
-SELECT user1, user2, (tag_score + geo_score + age_score) as compatibilite
+SELECT user1, user2, 
+       (tag_score + geo_score + age_score + interests_score) as compatibilite
 FROM score_match
-WHERE (tag_score + geo_score + age_score) > 30
+WHERE (tag_score + geo_score + age_score + interests_score) > 45
 ORDER BY compatibilite DESC;
 \end{lstlisting}
 
 \subsubsection{Points Forts de l'Algorithme}
 
 \begin{itemize}
-    \item \textbf{Multi-critères} : Combine contenu, géographie
+    \item \textbf{Multi-critères} : Combine contenu, géographie, et intérêts
     \item \textbf{Pondération équilibrée} : Évite la domination d'un seul facteur
 \end{itemize}
 
