@@ -106,76 +106,32 @@ CREATE TABLE events (
 );
 \end{lstlisting}
 
-\begin{lstlisting}[language=SQL]
-CREATE TABLE places (
-    pl_id SERIAL PRIMARY KEY,
-    pl_name VARCHAR(100) NOT NULL,
-    pl_address VARCHAR(255) NOT NULL,
-    pl_city VARCHAR(150) NOT NULL,
-    pl_country VARCHAR(150) NOT NULL,
-    pl_type VARCHAR(150) NOT NULL,
-    pl_capacity INT NOT NULL,
-    pl_disponibility BOOLEAN DEFAULT TRUE NOT NULL
-);
-\end{lstlisting}
-
-\subsubsection{Table TAGS}
-Système de classification hiérarchique :
-
-\begin{lstlisting}[language=SQL]
-CREATE TABLE tags (
-    tag_id SERIAL PRIMARY KEY,
-    tag_name VARCHAR(150) NOT NULL,
-    tag_category VARCHAR(150) NOT NULL,
-    tag_subcategory VARCHAR(150) NOT NULL
-);
-\end{lstlisting}
-
 \subsection{Tables de Relations}
 
 Le système utilise plusieurs tables de jonction pour gérer les relations many-to-many :
 
-\subsubsection{Tables de Tags}
 \begin{itemize}
-    \item \textbf{user\_tags} : Association utilisateurs-tags avec horodatage
-    \item \textbf{event\_tags} : Association événements-tags pour catégorisation
-    \item \textbf{place\_tags} : Association lieux-tags pour typologie des espaces
+    \item \textbf{user\_tags} : Association utilisateurs-tags
+    \item \textbf{event\_tags} : Association événements-tags  
+    \item \textbf{place\_tags} : Association lieux-tags
+    \item \textbf{user\_matches} : Correspondances entre utilisateurs
+    \item \textbf{participations} : Participation aux événements
+    \item \textbf{interests} : Expressions d'intérêt
 \end{itemize}
 
-\begin{lstlisting}[language=SQL]
-CREATE TABLE user_tags (
-    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
-    tag_id INT REFERENCES tags(tag_id) ON DELETE CASCADE,
-    PRIMARY KEY (u_id, tag_id),
-    ut_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
-);
-\end{lstlisting}
+\section{Choix de Modélisation}
 
-\subsubsection{Tables d'Interactions}
+\subsection{Flexibilité du Système de Tags}
+
+Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
 \begin{itemize}
-    \item \textbf{user\_matches} : Correspondances entre utilisateurs avec statut
-    \item \textbf{participations} : Participation effective aux événements
-    \item \textbf{interests} : Expressions d'intérêt sans engagement
-    \item \textbf{interactions} : Actions entre utilisateurs (likes, messages...)
+    \item Le filtrage et la recherche
 \end{itemize}
 
-\begin{lstlisting}[language=SQL]
-CREATE TABLE user_matches (
-    u_id1 INT REFERENCES users(u_id) ON DELETE CASCADE,
-    u_id2 INT REFERENCES users(u_id) ON DELETE CASCADE,
-    match_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    match_status VARCHAR(20) DEFAULT 'active' NOT NULL,
-    PRIMARY KEY (u_id1, u_id2)
-);
-\end{lstlisting}
+\section{Limitations et Contraintes}
 
-\subsubsection{Tables de Données Enrichies}
-\begin{itemize}
-    \item \textbf{descriptions} : Caractéristiques physiques détaillées
-    \item \textbf{social\_profile} : Liens vers réseaux sociaux externes
-    \item \textbf{activities} : Activité sur les réseaux sociaux
-    \item \textbf{subscriptions} : Gestion des abonnements premium
-\end{itemize}
+\subsection{Limitations Techniques}
+
 
 \section{Requêtes Implémentées}
 
