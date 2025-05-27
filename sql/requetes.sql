@@ -352,9 +352,39 @@ ORDER BY u.city, u.username;
 -- REQUETE 10:
 -- =====================================================
 -- Contrainte: Deux requêtes avec comparaison (sensible aux null)
--- Objectif: Les utilisateurs dont le tag n'est pas associé à un événement de leur ville
+-- Objectif:
 
 
+
+-- =====================================================
+-- REQUETE 11:
+-- =====================================================
+-- Contrainte: Une requête récursive
+-- Objectif: Lister les utilisateurs, leurs matchs et les matchs de leurs matchs (niveau 1, 2 et 3)
+
+\echo 'REQUETE 11: Lister les utilisateurs, leurs matchs et les matchs de leurs matchs';
+\prompt 'Entrez l\'ID de l\'utilisateur de départ (ex: 3): ' id_depart
+WITH RECURSIVE reseau_matches AS (
+    -- Cas de base : matches directs
+    SELECT
+        um.u_id2 AS match_id,
+        1 AS niveau
+    FROM user_matches um
+    WHERE um.u_id1 = :id_depart
+
+    UNION
+
+    -- Cas récursif : matches des matches
+    SELECT
+        um.u_id2 AS matche_id,
+        ra.niveau + 1 AS niveau
+    FROM user_matches um
+    JOIN reseau_matches ra ON um.u_id1 = ra.match_id
+    WHERE um.u_id2 != :id_depart  -- éviter les cycles directs
+)
+SELECT DISTINCT match_id, niveau
+FROM reseau_matches
+ORDER BY niveau, match_id;
 
 
 -- =====================================================

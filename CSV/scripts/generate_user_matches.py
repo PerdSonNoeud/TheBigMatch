@@ -45,6 +45,7 @@ def generate_user_matches(num_matches, num_users):
             assigned_matches.add((u_id1, u_id2))
             match_date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             matches.append([u_id1, u_id2, match_date])
+            matches.append([u_id2, u_id1, match_date])
 
     except Exception:
         for _ in range(num_matches):
