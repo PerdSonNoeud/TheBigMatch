@@ -59,7 +59,6 @@ Notre modèle conceptuel s'articule autour de plusieurs entités principales :
     \item \textbf{ÉVÉNEMENT} : Événements disponibles sur la plateforme avec leurs détails (titre, description, dates, prix, créateur)
     \item \textbf{LIEU} : Lieux où se déroulent les événements (nom, adresse, capacité, disponibilité)
     \item \textbf{TAG} : Système de tags hiérarchique pour catégoriser utilisateurs, événements et lieux
-    \item \textbf{RECOMMANDATION} : Suggestions générées par le système pour les utilisateurs
 \end{itemize}
 
 \subsection{Relations Clés}
@@ -122,23 +121,11 @@ Le système utilise plusieurs tables de jonction pour gérer les relations many-
 
 \section{Choix de Modélisation}
 
-\subsection{Normalisation}
-
 \subsection{Flexibilité du Système de Tags}
 
 Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
 \begin{itemize}
     \item Le filtrage et la recherche
-\end{itemize}
-
-\subsection{Gestion des Recommandations}
-
-La table \texttt{recommandations} utilise un design générique avec :
-\begin{itemize}
-    \item \texttt{rec\_target\_type} : Type de cible (user/event)
-    \item \texttt{rec\_target\_id} : ID de la cible recommandée
-    \item \texttt{rec\_score} : Score de pertinence (0-10)
-    \item \texttt{rec\_reason} : Justification textuelle de la recommandation
 \end{itemize}
 
 \section{Limitations et Contraintes}
