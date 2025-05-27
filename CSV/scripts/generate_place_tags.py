@@ -41,7 +41,7 @@ def write_place_tags_to_csv(place_tags, filename):
 
 if __name__ == "__main__":
     num_tags = 50  # Number of place-tag assignments
-    num_places = 100  # Number of places
+    num_places = 23  # Number of places
     num_tags_available = 20  # Number of available tags
     place_tags = generate_place_tags(num_tags, num_places, num_tags_available)
     write_place_tags_to_csv(place_tags, "../output/place_tags.csv")

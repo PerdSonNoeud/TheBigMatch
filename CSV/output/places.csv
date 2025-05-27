@@ -1,24 +1,24 @@
 name,address,city,country,type,capacity,disponibility
-Central Park,59th St to 110th St,New York,USA,Park,100000,False
+Central Park,59th St to 110th St,New York,USA,Park,100000,True
 Eiffel Tower,"Champ de Mars, 5 Avenue Anatole France",Paris,France,Landmark,5000,False
-Louvre Museum,Rue de Rivoli,Paris,France,Museum,15000,False
+Louvre Museum,Rue de Rivoli,Paris,France,Museum,15000,True
 Sydney Opera House,Bennelong Point,Sydney,Australia,Theater,5700,False
-Tokyo Tower,4 Chome-2-8 Shibakoen,Tokyo,Japan,Skyscraper,4000,True
+Tokyo Tower,4 Chome-2-8 Shibakoen,Tokyo,Japan,Skyscraper,4000,False
 Colosseum,Piazza del Colosseo,Rome,Italy,Historical Site,50000,True
-Burj Khalifa,1 Sheikh Mohammed bin Rashid Blvd,Dubai,UAE,Skyscraper,35000,True
-Statue of Liberty,Liberty Island,New York,USA,Monument,10000,True
+Burj Khalifa,1 Sheikh Mohammed bin Rashid Blvd,Dubai,UAE,Skyscraper,35000,False
+Statue of Liberty,Liberty Island,New York,USA,Monument,10000,False
 Great Wall of China,Huairou District,Beijing,China,Historical Site,500000,False
 Santorini,Thira,Santorini,Greece,Island,15000,True
 Acropolis of Athens,Acropolis Hill,Athens,Greece,Historical Site,20000,False
-Machu Picchu,Aguas Calientes,Cusco Region,Peru,Historical Site,2500,True
-Grand Canyon,Grand Canyon Village,Arizona,USA,Canyon,100000,True
-Niagara Falls,6650 Niagara Pkwy,Niagara Falls,Canada,Waterfall,50000,True
+Machu Picchu,Aguas Calientes,Cusco Region,Peru,Historical Site,2500,False
+Grand Canyon,Grand Canyon Village,Arizona,USA,Canyon,100000,False
+Niagara Falls,6650 Niagara Pkwy,Niagara Falls,Canada,Waterfall,50000,False
 Stonehenge,Amesbury,Wiltshire,UK,Monument,1000,True
-Taj Mahal,"Dharmapuri, Forest Colony",Agra,India,Palace,25000,True
+Taj Mahal,"Dharmapuri, Forest Colony",Agra,India,Palace,25000,False
 Christ the Redeemer,Parque Nacional da Tijuca,Rio de Janeiro,Brazil,Monument,15000,False
-Big Ben,Westminster,London,UK,Landmark,3000,True
+Big Ben,Westminster,London,UK,Landmark,3000,False
 Pyramids of Giza,Al Haram,Giza,Egypt,Historical Site,20000,False
-Mount Fuji,Fujinomiya,Shizuoka,Japan,Landmark,10000,True
+Mount Fuji,Fujinomiya,Shizuoka,Japan,Landmark,10000,False
 Sagrada Familia,"Carrer de Mallorca, 401",Barcelona,Spain,Temple,9000,False
 Golden Gate Bridge,Golden Gate Bridge,San Francisco,USA,Bridge,100000,True
 Times Square,Manhattan,New York,USA,Square,250000,True
