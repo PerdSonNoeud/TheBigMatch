@@ -291,6 +291,29 @@ SELECT * FROM vue_analyse_double_agregat;
 
 
 
+-- =====================================================
+-- REQUETE 12 :
+-- =====================================================
+-- Contrainte: une requête utilisant du fenêtrage
+-- Objectif: Lister les utilisateurs avec leur rang par nombre de matchs
+WITH user_match_counts AS (
+    SELECT 
+        u.u_id,
+        u.username,
+        COUNT(um.u_id2) AS match_count
+    FROM users u
+    JOIN user_matches um ON u.u_id = um.u_id1
+    GROUP BY u.u_id, u.username
+)
+
+SELECT 
+    u.username,
+    u.match_count,
+    RANK() OVER (ORDER BY u.match_count DESC) AS rank
+FROM user_match_counts u
+ORDER BY u.match_count DESC
+LIMIT 20;
+
 
 -- =====================================================
 -- ALGO MATCHING 
