@@ -218,7 +218,7 @@ WHERE p.pl_city IN (
     SELECT city 
     FROM users 
     GROUP BY city 
-    HAVING COUNT(*) >= 10  -- Villes avec au moins 10 utilisateurs
+    HAVING COUNT(*) >= 1  -- Villes avec au moins 10 utilisateurs
 )
 GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, e.ev_price, e.ev_start
 ORDER BY "Participants" DESC, "Prix (EUR)" ASC
@@ -242,7 +242,7 @@ SELECT
     COUNT(DISTINCT u.u_id) AS "Nb utilisateurs",
     COUNT(DISTINCT e.ev_id) AS "Nb événements",
     COUNT(DISTINCT part.u_id) AS "Participants totaux",
-    ROUND(AVG(e.ev_price), 2) AS "Prix moyen (EUR)"
+    AVG(e.ev_price) AS "Prix moyen (EUR)"
 FROM places p
 JOIN events e ON p.pl_id = e.pl_id
 LEFT JOIN participations part ON e.ev_id = part.ev_id
