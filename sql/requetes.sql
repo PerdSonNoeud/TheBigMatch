@@ -320,7 +320,7 @@ WITH score_match AS (
             ELSE 0
         END as age_score
     FROM users u1 
-    JOIN users u2
+    CROSS JOIN users u2 -- CROSS JOIN pour comparer tous les utilisateurs 
     LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
     LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
     WHERE u1.u_id != u2.u_id
@@ -351,7 +351,7 @@ WITH user_event_recommendations AS (
             ELSE 0
         END as proximity_score
     FROM users u
-    JOIN events e
+    CROSS JOIN events e
     JOIN places p ON e.pl_id = p.pl_id
     LEFT JOIN user_tags ut ON u.u_id = ut.u_id
     LEFT JOIN event_tags et ON e.ev_id = et.ev_id
@@ -362,5 +362,5 @@ WITH user_event_recommendations AS (
 
 SELECT u_id, ev_id, (interest_score + proximity_score) as recommendation_score
 FROM user_event_recommendations
-WHERE recommendation_score > 20
-ORDER BY u_id, recommendation_score DESC;
+WHERE (interest_score + proximity_score)  > 20
+ORDER BY recommendation_score, u_id DESC;
