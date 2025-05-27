@@ -288,3 +288,79 @@ LIMIT 10;
 
 \echo 'REQUETE 7: Moyenne des totaux de matchs par ville et par pays'
 SELECT * FROM vue_analyse_double_agregat;
+
+
+
+
+-- =====================================================
+-- ALGO MATCHING 
+-- =====================================================
+
+
+-- =====================================================
+-- MONTRE LES UTILISATEURS AVEC LEURS MATCHS POTENTIELS PAR SCORE DE COMPATIBILITÉ
+-- CALCULÉ EN FONCTION DES TAGS, DE LA LOCALISATION ET DE L'ÂGE
+-- =====================================================
+WITH score_match AS (
+    SELECT 
+        u1.u_id as user1, 
+        u2.u_id as user2,
+        -- Score basé sur les tags communs
+        COUNT(CASE WHEN ut1.tag_id = ut2.tag_id THEN 1 END) * 10 as tag_score,
+        -- Score géographique
+        CASE 
+            WHEN u1.city = u2.city THEN 30
+            WHEN u1.country = u2.country THEN 15
+            ELSE 0
+        END as geo_score,
+        -- Score d'âge (compatible)
+        CASE 
+            WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 5 THEN 20
+            WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 10 THEN 10
+            ELSE 0
+        END as age_score
+    FROM users u1 
+    JOIN users u2
+    LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
+    LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
+    WHERE u1.u_id != u2.u_id
+      AND u1.u_id NOT IN (SELECT u_id1 FROM user_matches WHERE u_id2 = u2.u_id) -- Pas déjà matchés
+    GROUP BY u1.u_id, u2.u_id, u1.city, u2.city, u1.country, u2.country, u1.birthdate, u2.birthdate
+)
+
+SELECT user1, user2, (tag_score + geo_score + age_score) as compabalite
+FROM score_match
+WHERE (tag_score + geo_score + age_score) > 30  -- Un bon score de compatibilité
+ORDER BY compabalite DESC;
+
+--=====================================================
+-- MEME CHOSE AVEC LES EVENEMENTS
+-- RECOMMANDATIONS D'ÉVÉNEMENTS POUR LES UTILISATEURS
+--=====================================================
+
+WITH user_event_recommendations AS (
+    SELECT 
+        u.u_id,
+        e.ev_id,
+        -- Score basé sur les tags de l'utilisateur vs événement
+        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 15 as interest_score,
+        -- Score de proximité
+        CASE 
+            WHEN p.pl_city = u.city THEN 25
+            WHEN p.pl_country = u.country THEN 10
+            ELSE 0
+        END as proximity_score
+    FROM users u
+    JOIN events e
+    JOIN places p ON e.pl_id = p.pl_id
+    LEFT JOIN user_tags ut ON u.u_id = ut.u_id
+    LEFT JOIN event_tags et ON e.ev_id = et.ev_id
+    LEFT JOIN participations part ON e.ev_id = part.ev_id
+    WHERE u.u_id NOT IN (SELECT u_id FROM participations WHERE ev_id = e.ev_id)  -- Pas déjà inscrit
+    GROUP BY u.u_id, e.ev_id, u.city, u.country, p.pl_city, p.pl_country
+)
+
+SELECT u_id, ev_id, (interest_score + proximity_score) as recommendation_score
+FROM user_event_recommendations
+WHERE recommendation_score > 20
+ORDER BY u_id, recommendation_score DESC;
