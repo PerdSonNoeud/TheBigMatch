@@ -299,7 +299,7 @@ SELECT * FROM vue_analyse_double_agregat;
 
 -- =====================================================
 -- MONTRE LES UTILISATEURS AVEC LEURS MATCHS POTENTIELS PAR SCORE DE COMPATIBILITÉ
--- CALCULÉ EN FONCTION DES TAGS, DE LA LOCALISATION ET DE L'ÂGE
+-- CALCULÉ EN FONCTION DES TAGS, DE LA LOCALISATION, DES INTERETS ET DE L'ÂGE
 -- =====================================================
 WITH score_match AS (
     SELECT 
@@ -368,4 +368,4 @@ WITH user_event_recommendations AS (
 SELECT u_id, ev_id, (interest_score + proximity_score) as recommendation_score
 FROM user_event_recommendations
 WHERE (interest_score + proximity_score)  > 75
-ORDER BY recommendation_score, u_id DESC;
+ORDER BY u_id DESC;
