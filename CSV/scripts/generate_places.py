@@ -34,6 +34,10 @@ def generate_random_places():
         name, address, city, country, place_type, capacity = place_infos[i]
         availability = random.choice([True, False])  # Random availability
 
+        rd = random.randint(1, 100)
+        if rd <= 10:
+            place_type = "NULL"  # 10% chance to set place_type to NULL
+
         places.append(
             [name, address, city, country, place_type, capacity, availability]
         )

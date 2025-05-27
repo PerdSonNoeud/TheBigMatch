@@ -26,6 +26,11 @@ def generate_interests():
         if (u_id, ev_id) not in interest_pairs:
             interest_pairs.add((u_id, ev_id))
             int_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+            rd = random.randint(1, 100)
+            if rd <= 10:
+                int_date = "NULL"  # 10% chance to set int_date to NULL
+
             interests.append([u_id, ev_id, int_date])
             count += 1
 

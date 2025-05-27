@@ -3,7 +3,7 @@ import random
 from datetime import datetime
 
 # Configuration
-NUM_RECOMMENDATIONS = 500  # Number of recommendations to generate
+NUM_RECOMMENDATIONS = 1000  # Number of recommendations to generate
 USER_IDS = range(1, 1001)  # Assuming user IDs are from 1 to 100
 EVENT_IDS = range(1, 101)  # Assuming event IDs are from 1 to 100
 RECOMMENDATION_TYPES = ['user', 'event']
@@ -26,6 +26,10 @@ def generate_recommendations():
             "Trending now",
             "Highly rated"
         ])
+
+        rd = random.randint(1, 100)
+        if rd <= 10:
+            rec_date = "NULL"  # 10% chance to set rec_date to NULL
 
         recommendations.append([u_id, rec_target_type, rec_target_id, rec_type, rec_score, rec_date, rec_reason])
 

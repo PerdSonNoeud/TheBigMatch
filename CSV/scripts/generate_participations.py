@@ -22,6 +22,11 @@ def generate_participations(num_participations, user_ids, event_ids):
         if (u_id, ev_id) not in participation_pairs:
             participation_pairs.add((u_id, ev_id))
             part_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+            rd = random.randint(1, 100)
+            if rd <= 10:
+                part_date = "NULL"  # 10% chance to set int_date to NULL
+
             participations.append([u_id, ev_id, part_date])
             count += 1
 

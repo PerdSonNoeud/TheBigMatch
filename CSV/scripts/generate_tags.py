@@ -37,8 +37,8 @@ def write_tags_to_csv(tags, filename):
             ["tag_name", "tag_category", "tag_subcategory"]
         )  # Match database column names
         for tag in tags:
-            test = random.randint(1, 100)
-            if test <= 20:
+            rd = random.randint(1, 100)
+            if rd <= 20:  # 20% chance to set subcategory to NULL
                 writer.writerow([tag["tag_name"], tag["category"], "NULL"])
             else:
                 writer.writerow([tag["tag_name"], tag["category"], tag["subcategory"]])

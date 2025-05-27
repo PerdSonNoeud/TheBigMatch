@@ -327,10 +327,48 @@ WHERE stats.nb_tags > 0 AND stats.nb_tags = stats.nb_tags_trouves
 ORDER BY u.city, u.username;
 
 -- =====================================================
--- REQUETE 10:
+-- REQUETE 10: Comparaison du nombre d’intérêts et de participations par utilisateur (NULLs gérés)
 -- =====================================================
 -- Contrainte: Deux requêtes avec comparaison (sensible aux null)
+\echo 'REQUETE 10a : Utilisateurs avec plus d’intérêts que de participations (NULLs gérés)'
+SELECT
+    u.username,
+    COALESCE(nb_interets, 0) AS nb_interets,
+    COALESCE(nb_participations, 0) AS nb_participations
+FROM users u
+LEFT JOIN (
+    SELECT i.u_id, COUNT(*) AS nb_interets
+    FROM interests i
+    GROUP BY i.u_id
+) interet ON u.u_id = interet.u_id
+LEFT JOIN (
+    SELECT p.u_id, COUNT(*) AS nb_participations
+    FROM participations p
+    GROUP BY p.u_id
+) participation ON u.u_id = participation.u_id
+WHERE COALESCE(nb_participations, 0) > COALESCE(nb_interets, 0)
+ORDER BY nb_participations DESC, nb_interets ASC
+LIMIT 20;
 
+\echo 'REQUETE 10b : Utilisateurs avec plus de participations que d’intérêts (NULLs gérés)'
+SELECT
+    u.username,
+    COALESCE(nb_interets, 0) AS nb_interets,
+    COALESCE(nb_participations, 0) AS nb_participations
+FROM users u
+LEFT JOIN (
+    SELECT i.u_id, COUNT(*) AS nb_interets
+    FROM interests i
+    GROUP BY i.u_id
+) interet ON u.u_id = interet.u_id
+LEFT JOIN (
+    SELECT p.u_id, COUNT(*) AS nb_participations
+    FROM participations p
+    GROUP BY p.u_id
+) participation ON u.u_id = participation.u_id
+WHERE COALESCE(nb_participations, 0) > COALESCE(nb_interets, 0)
+ORDER BY nb_participations DESC, nb_interets ASC
+LIMIT 20;
 
 -- =====================================================
 -- REQUETE 11: Lister les utilisateurs, leurs matchs et les matchs de leurs matchs (niveau 1, 2 et 3)

@@ -44,6 +44,10 @@ def generate_random_events(num_events, user_ids, place_ids):
         place_id = random.choice(place_ids)
         source = random.choice(["Website", "Social Media", "Email"])
 
+        rd = random.randint(1, 100)
+        if rd <= 10:
+            source = "NULL"  # 10% chance to set source to NULL
+
         events.append([
             title, description, start_time.strftime("%Y-%m-%d %H:%M:%S"),
             end_time.strftime("%Y-%m-%d %H:%M:%S"), price, creator_id, place_id, source

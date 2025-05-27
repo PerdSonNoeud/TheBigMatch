@@ -44,7 +44,7 @@ CREATE TABLE descriptions (
     hair_type VARCHAR(20) NOT NULL,
     skin_type VARCHAR(20) NOT NULL,
     corpulence VARCHAR(20) NOT NULL,
-    hobbies TEXT[] NOT NULL
+    hobbies TEXT[]
 );
 
 -- Create the subscriptions table.
@@ -65,7 +65,7 @@ CREATE TABLE places (
     pl_address VARCHAR(255) NOT NULL,
     pl_city VARCHAR(150) NOT NULL,
     pl_country VARCHAR(150) NOT NULL,
-    pl_type VARCHAR(150) NOT NULL,
+    pl_type VARCHAR(150),
     pl_capacity INT NOT NULL,
     pl_disponibility BOOLEAN DEFAULT TRUE NOT NULL
 );
@@ -80,7 +80,7 @@ CREATE TABLE events (
     ev_price FLOAT NOT NULL,
     u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
     pl_id INT REFERENCES places(pl_id) ON DELETE CASCADE,
-    ev_source VARCHAR(150) NOT NULL
+    ev_source VARCHAR(150)
 );
 
 -- Create the recommandations table.
@@ -91,7 +91,7 @@ CREATE TABLE recommandations (
     rec_target_id INT NOT NULL, -- soit u_id ou ev_id
     rec_type VARCHAR(20) NOT NULL,
     rec_score FLOAT NOT NULL,
-    rec_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    rec_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     rec_reason TEXT NOT NULL
 );
 
@@ -100,14 +100,14 @@ CREATE TABLE interests (
     u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
     ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
     PRIMARY KEY (u_id, ev_id),
-    int_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+    int_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Create the participations table.
 CREATE TABLE participations (
     u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
     ev_id INT REFERENCES events(ev_id) ON DELETE CASCADE,
-    part_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    part_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (u_id, ev_id)
 );
 
@@ -145,7 +145,7 @@ CREATE TABLE activities (
     act_type VARCHAR(20) NOT NULL,
     act_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
     act_content TEXT NOT NULL,
-    act_url VARCHAR(255) NOT NULL
+    act_url VARCHAR(255)
 );
 
 -- Create the tags table.
