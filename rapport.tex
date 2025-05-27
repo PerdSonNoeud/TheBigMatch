@@ -128,206 +128,43 @@ Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classi
     \item Le filtrage et la recherche
 \end{itemize}
 
+\section{Limitations et Contraintes}
+
+\subsection{Limitations Techniques}
+
 
 \section{Requêtes Implémentées}
 
-\subsection{Requêtes Multi-Tables}
+\subsection{Requête Multi-Tables}
 
-\subsubsection{Analyse des Événements Populaires par Ville}
-
-Cette requête combine quatre tables principales pour identifier les événements les plus attractifs selon différents critères :
+Cette requête illustre les jointures complexes en récupérant les événements avec leurs lieux et tags :
 
 \begin{lstlisting}[language=SQL]
-WITH statistiques_events AS (
-    SELECT 
-        e.ev_id, e.ev_title, p.pl_city, p.pl_country,
-        COUNT(DISTINCT part.u_id) AS nb_participants,
-        COUNT(DISTINCT i.u_id) AS nb_interesses,
-        ROUND(AVG(EXTRACT(YEAR FROM CURRENT_DATE) - 
-              EXTRACT(YEAR FROM u.birthdate)), 1) AS age_moyen_participants
-    FROM events e
-    JOIN places p ON e.pl_id = p.pl_id
-    LEFT JOIN participations part ON e.ev_id = part.ev_id
-    LEFT JOIN interests i ON e.ev_id = i.ev_id
-    LEFT JOIN users u ON part.u_id = u.u_id
-    GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country
-)
-SELECT * FROM statistiques_events
-ORDER BY nb_participants DESC;
+SELECT e.ev_id, e.ev_title, p.pl_name, p.pl_city, 
+       t.tag_name, t.tag_category
+FROM events e
+JOIN places p ON e.pl_id = p.pl_id
+JOIN event_tags et ON e.ev_id = et.ev_id
+JOIN tags t ON et.tag_id = t.tag_id
+ORDER BY e.ev_title;
 \end{lstlisting}
 
-\textbf{Utilité} : Cette requête permet d'identifier les tendances événementielles par région et d'adapter l'offre selon la demande locale.
+\textbf{Utilité} : Permet d'afficher des événements enrichis avec leurs informations de localisation et de catégorisation pour l'interface utilisateur.
 
 \subsection{Auto-Jointure}
 
-\subsubsection{Détection des Matchs Mutuels}
-
-Cette requête utilise une auto-jointure sur la table `user_matches` pour identifier les correspondances bidirectionnelles :
+Cette requête trouve les utilisateurs partageant la même ville :
 
 \begin{lstlisting}[language=SQL]
-SELECT 
-    u1.username AS "Utilisateur 1",
-    u2.username AS "Utilisateur 2",
-    u1.city AS "Ville 1",
-    u2.city AS "Ville 2"
-FROM user_matches um1
-JOIN user_matches um2 ON um1.u_id1 = um2.u_id2 AND um1.u_id2 = um2.u_id1
-JOIN users u1 ON um1.u_id1 = u1.u_id
-JOIN users u2 ON um1.u_id2 = u2.u_id
-WHERE um1.u_id1 < um1.u_id2
-ORDER BY u1.city;
+SELECT u1.u_id AS user1_id, u1.username AS user1_name, 
+       u2.u_id AS user2_id, u2.username AS user2_name,
+       u1.city AS shared_city
+FROM users u1
+JOIN users u2 ON u1.city = u2.city AND u1.u_id < u2.u_id
+ORDER BY u1.city, u1.username, u2.username;
 \end{lstlisting}
 
-\textbf{Utilité} : Permet d'identifier les vraies connexions (matches mutuels) pour prioriser les notifications et améliorer l'expérience utilisateur.
-
-\subsection{Sous-Requêtes}
-
-\subsubsection{Sous-requête Corrélée - Utilisateurs Populaires}
-
-Cette requête identifie les utilisateurs ayant plus de matchs que la moyenne de leur pays :
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    u.username,
-    COUNT(DISTINCT um.u_id2) AS "Nombre de matchs",
-    (SELECT ROUND(AVG(match_count), 1)
-     FROM (SELECT COUNT(DISTINCT um2.u_id2) AS match_count
-           FROM users u2
-           JOIN user_matches um2 ON u2.u_id = um2.u_id1
-           WHERE u2.country = u.country
-           GROUP BY u2.u_id) avg_calc
-    ) AS "Moyenne du pays"
-FROM users u
-JOIN user_matches um ON u.u_id = um.u_id1
-GROUP BY u.u_id, u.username, u.country
-HAVING COUNT(DISTINCT um.u_id2) > [sous-requête moyenne];
-\end{lstlisting}
-
-\textbf{Utilité} : Aide à identifier les profils "influenceurs" pour des stratégies marketing ciblées.
-
-\subsubsection{Sous-requête dans le FROM}
-
-Cette requête analyse l'activité globale des utilisateurs en créant une table temporaire de statistiques :
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    stats.username,
-    stats.nb_interactions,
-    stats.nb_events,
-    (stats.nb_interactions + stats.nb_events) AS "Score activité"
-FROM (
-    SELECT 
-        u.username,
-        COUNT(DISTINCT i.int_id) AS nb_interactions,
-        COUNT(DISTINCT e.ev_id) AS nb_events
-    FROM users u
-    LEFT JOIN interactions i ON u.u_id IN (i.u_id_source, i.u_id_target)
-    LEFT JOIN events e ON u.u_id = e.u_id
-    GROUP BY u.u_id, u.username
-) AS stats
-ORDER BY "Score activité" DESC;
-\end{lstlisting}
-
-\subsubsection{Sous-requête dans le WHERE}
-
-Identification des événements dans les villes à forte concentration d'utilisateurs :
-
-\begin{lstlisting}[language=SQL]
-SELECT e.ev_title, p.pl_city, COUNT(part.u_id) AS participants
-FROM events e
-JOIN places p ON e.pl_id = p.pl_id
-LEFT JOIN participations part ON e.ev_id = part.ev_id
-WHERE p.pl_city IN (
-    SELECT city 
-    FROM users 
-    GROUP BY city 
-    HAVING COUNT(*) >= 10
-)
-GROUP BY e.ev_id, e.ev_title, p.pl_city
-ORDER BY participants DESC;
-\end{lstlisting}
-
-\subsection{Agrégations Avancées}
-
-\subsubsection{GROUP BY et HAVING}
-
-Analyse des villes dynamiques combinant utilisateurs et événements :
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    p.pl_city AS "Ville",
-    COUNT(DISTINCT u.u_id) AS "Nb utilisateurs",
-    COUNT(DISTINCT e.ev_id) AS "Nb événements",
-    AVG(e.ev_price) AS "Prix moyen"
-FROM places p
-JOIN events e ON p.pl_id = e.pl_id
-LEFT JOIN users u ON u.city = p.pl_city
-GROUP BY p.pl_city
-HAVING COUNT(DISTINCT u.u_id) >= 5 
-   AND COUNT(DISTINCT e.ev_id) >= 3
-ORDER BY "Nb utilisateurs" DESC;
-\end{lstlisting}
-
-\subsubsection{Double Agrégation}
-
-Calcul de la moyenne des totaux par pays (agrégation sur agrégation) :
-
-\begin{lstlisting}[language=SQL]
-SELECT 
-    pays,
-    ROUND(AVG(total_matchs_ville), 1) AS "Moyenne matchs par ville"
-FROM (
-    SELECT 
-        u.country AS pays,
-        u.city AS ville,
-        COUNT(um.u_id2) AS total_matchs_ville
-    FROM users u
-    LEFT JOIN user_matches um ON u.u_id = um.u_id1
-    GROUP BY u.country, u.city
-) AS totaux_par_ville
-GROUP BY pays
-ORDER BY "Moyenne matchs par ville" DESC;
-\end{lstlisting}
-
-\subsection{Fonction de Fenêtrage}
-
-Classement des utilisateurs par nombre de matchs avec utilisation de `RANK()` :
-
-\begin{lstlisting}[language=SQL]
-WITH user_match_counts AS (
-    SELECT 
-        u.username,
-        COUNT(um.u_id2) AS match_count
-    FROM users u
-    JOIN user_matches um ON u.u_id = um.u_id1
-    GROUP BY u.u_id, u.username
-)
-SELECT 
-    username,
-    match_count,
-    RANK() OVER (ORDER BY match_count DESC) AS rang
-FROM user_match_counts
-ORDER BY match_count DESC;
-\end{lstlisting}
-
-\textbf{Utilité} : Permet d'établir un classement des utilisateurs les plus actifs pour des fonctionnalités de gamification.
-
-\section{Analyse et Optimisation}
-
-\subsection{Performance des Requêtes}
-
-Nos requêtes les plus complexes utilisent des CTE (Common Table Expressions) pour améliorer la lisibilité et potentiellement les performances. Les jointures multiples sur les tables de tags nécessitent une indexation appropriée sur les clés étrangères.
-
-\subsection{Cas d'Usage Réels}
-
-Chaque requête répond à un besoin métier spécifique :
-\begin{itemize}
-    \item \textbf{Analytics} : Comprendre les tendances par région
-    \item \textbf{Recommandations} : Identifier les connexions pertinentes
-    \item \textbf{Marketing} : Cibler les utilisateurs influents
-    \item \textbf{UX} : Prioriser l'affichage selon la popularité
-\end{itemize}
-
+\textbf{Utilité} : Base pour les recommandations géographiques et l'identification de communautés locales.
 
 \section{Système de Recommandation}
 
