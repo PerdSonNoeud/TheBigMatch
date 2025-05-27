@@ -320,7 +320,7 @@ WITH score_match AS (
             ELSE 0
         END as age_score,
         -- Score d'interet 
-         COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 15 as interests_score
+         COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 5 as interests_score
     FROM users u1 
     CROSS JOIN users u2
     LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
@@ -335,7 +335,7 @@ WITH score_match AS (
 SELECT user1, user2, 
        (tag_score + geo_score + age_score + interests_score) as compatibilite 
 FROM score_match
-WHERE (tag_score + geo_score + age_score + interests_score) > 80  
+WHERE (tag_score + geo_score + age_score + interests_score) > 200  
 ORDER BY compatibilite DESC;
 
 --=====================================================
@@ -348,11 +348,11 @@ WITH user_event_recommendations AS (
         u.u_id,
         e.ev_id,
         -- Score basé sur les tags de l'utilisateur vs événement
-        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 15 as interest_score,
+        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 5 as interest_score,
         -- Score de proximité
         CASE 
-            WHEN p.pl_city = u.city THEN 25
-            WHEN p.pl_country = u.country THEN 10
+            WHEN p.pl_city = u.city THEN 15
+            WHEN p.pl_country = u.country THEN 3
             ELSE 0
         END as proximity_score
     FROM users u
@@ -367,5 +367,5 @@ WITH user_event_recommendations AS (
 
 SELECT u_id, ev_id, (interest_score + proximity_score) as recommendation_score
 FROM user_event_recommendations
-WHERE (interest_score + proximity_score)  > 20
+WHERE (interest_score + proximity_score)  > 75
 ORDER BY recommendation_score, u_id DESC;
