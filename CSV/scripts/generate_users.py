@@ -16,11 +16,14 @@ def generate_users(num_users):
         'pansexual': 'pan'
     }
 
-    cities = [
-        "New York", "Paris", "Sydney", "Tokyo", "Rome",
-        "Dubai", "Beijing", "Santorini", "Athens", "Cusco Region",
-        "Arizona", "Niagara Falls", "Wiltshire", "Agra", "Rio de Janeiro",
-        "London", "Giza", "Shizuoka", "Barcelona", "San Francisco"
+    cities_with_countries = [
+        ("New York", "USA"), ("Paris", "France"), ("Sydney", "Australia"),
+        ("Tokyo", "Japan"), ("Rome", "Italy"), ("Dubai", "UAE"),
+        ("Beijing", "China"), ("Santorini", "Greece"), ("Athens", "Greece"),
+        ("Cusco Region", "Peru"), ("Arizona", "USA"), ("Niagara Falls", "Canada"),
+        ("Wiltshire", "UK"), ("Agra", "India"), ("Rio de Janeiro", "Brazil"),
+        ("London", "UK"), ("Giza", "Egypt"), ("Shizuoka", "Japan"),
+        ("Barcelona", "Spain"), ("San Francisco", "USA")
     ]
 
     for i in range(1, num_users + 1):  # Ensure IDs start from 1
@@ -30,8 +33,7 @@ def generate_users(num_users):
         # Use shorter orientation values
         long_orientation = random.choice(['heterosexual', 'homosexual', 'bisexual', 'asexual', 'pansexual'])
         orientation = orientation_map[long_orientation]
-        city = random.choice(cities)
-        country = fake.country()
+        city, country = random.choice(cities_with_countries)
         email = username + '@example.com'
 
         users.append([username, birthdate, gender, orientation, city, country, email])
