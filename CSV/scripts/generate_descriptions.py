@@ -47,6 +47,6 @@ def write_descriptions_to_csv(descriptions, filename):
 
 
 if __name__ == "__main__":
-    num_descriptions = 100  # Match number of users
+    num_descriptions = 1000  # Match number of users
     descriptions = generate_descriptions(num_descriptions)
     write_descriptions_to_csv(descriptions, '../output/descriptions.csv')

@@ -73,7 +73,7 @@ def write_user_matches_to_csv(matches, filename):
 
 
 if __name__ == "__main__":
-    num_matches = 50  # Number of matches
-    num_users = 100  # Number of users
+    num_matches = 500  # Number of matches
+    num_users = 1000  # Number of users
     matches = generate_user_matches(num_matches, num_users)
     write_user_matches_to_csv(matches, '../output/user_matches.csv')

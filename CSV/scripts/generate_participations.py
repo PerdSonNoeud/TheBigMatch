@@ -36,8 +36,8 @@ def write_participations_to_csv(participations, filename):
 
 
 if __name__ == "__main__":
-    num_participations = 100  # Specify the number of participations to generate
-    user_ids = list(range(1, 101))  # Assuming user IDs are from 1 to 100
+    num_participations = 1000  # Specify the number of participations to generate
+    user_ids = list(range(1, 1001))  # Assuming user IDs are from 1 to 100
     event_ids = list(range(1, 101))  # Assuming event IDs are from 1 to 100
     participations = generate_participations(num_participations, user_ids, event_ids)
     write_participations_to_csv(participations, "../output/participations.csv")

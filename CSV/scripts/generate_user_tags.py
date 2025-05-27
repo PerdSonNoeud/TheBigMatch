@@ -40,8 +40,8 @@ def write_user_tags_to_csv(user_tags, filename):
 
 
 if __name__ == "__main__":
-    num_tags = 150  # Number of user-tag assignments
-    num_users = 100  # Number of users
+    num_tags = 1500  # Number of user-tag assignments
+    num_users = 1000  # Number of users
     num_tags_available = 20  # Number of available tags
     user_tags = generate_user_tags(num_tags, num_users, num_tags_available)
     write_user_tags_to_csv(user_tags, "../output/user_tags.csv")

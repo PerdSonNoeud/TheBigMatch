@@ -3,8 +3,8 @@ import random
 from datetime import datetime, timedelta
 
 # Configuration
-NUM_SUBSCRIPTIONS = 50  # Number of subscriptions to generate
-USER_IDS = range(1, 101)  # User IDs from 1 to 100
+NUM_SUBSCRIPTIONS = 500  # Number of subscriptions to generate
+USER_IDS = range(1, 1001)  # User IDs from 1 to 100
 SUBSCRIPTION_TYPES = ['Basic', 'Premium', 'VIP']
 ADVANTAGES = [
     "Access to exclusive content",

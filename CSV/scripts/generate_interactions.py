@@ -3,8 +3,8 @@ import random
 from datetime import datetime, timedelta
 
 # Configuration
-NUM_INTERACTIONS = 200  # Increased number of interactions to generate
-USER_IDS = range(1, 101)  # Assuming user IDs are from 1 to 100
+NUM_INTERACTIONS = 2000  # Increased number of interactions to generate
+USER_IDS = range(1, 1001)  # Assuming user IDs are from 1 to 100
 INTERACTION_TYPES = ['like', 'dislike', 'comment']  # Added 'comment' as a new interaction type
 
 
