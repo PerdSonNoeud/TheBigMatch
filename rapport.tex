@@ -33,7 +33,7 @@
 Système de Recommandation pour Application de Rencontres}}
 \author{Cristophe Jin \& Mathéo Piget\\
 Licence 3 Informatique - Université Paris Cité}
-\date{Semestre 6 - 2025}
+\date{Semestre 6--2025}
 
 \begin{document}
 
@@ -59,7 +59,6 @@ Notre modèle conceptuel s'articule autour de plusieurs entités principales :
     \item \textbf{ÉVÉNEMENT} : Événements disponibles sur la plateforme avec leurs détails (titre, description, dates, prix, créateur)
     \item \textbf{LIEU} : Lieux où se déroulent les événements (nom, adresse, capacité, disponibilité)
     \item \textbf{TAG} : Système de tags hiérarchique pour catégoriser utilisateurs, événements et lieux
-    \item \textbf{RECOMMANDATION} : Suggestions générées par le système pour les utilisateurs
 \end{itemize}
 
 \subsection{Relations Clés}
@@ -107,20 +106,6 @@ CREATE TABLE events (
 );
 \end{lstlisting}
 
-\subsubsection{Table RECOMMANDATIONS}
-\begin{lstlisting}[language=SQL]
-CREATE TABLE recommandations (
-    rec_id SERIAL PRIMARY KEY,
-    u_id INT REFERENCES users(u_id) ON DELETE CASCADE,
-    rec_target_type VARCHAR(20) NOT NULL,
-    rec_target_id INT NOT NULL,
-    rec_type VARCHAR(20) NOT NULL,
-    rec_score FLOAT NOT NULL,
-    rec_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    rec_reason TEXT NOT NULL
-);
-\end{lstlisting}
-
 \subsection{Tables de Relations}
 
 Le système utilise plusieurs tables de jonction pour gérer les relations many-to-many :
@@ -136,23 +121,11 @@ Le système utilise plusieurs tables de jonction pour gérer les relations many-
 
 \section{Choix de Modélisation}
 
-\subsection{Normalisation}
-
 \subsection{Flexibilité du Système de Tags}
 
 Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
 \begin{itemize}
     \item Le filtrage et la recherche
-\end{itemize}
-
-\subsection{Gestion des Recommandations}
-
-La table \texttt{recommandations} utilise un design générique avec :
-\begin{itemize}
-    \item \texttt{rec\_target\_type} : Type de cible (user/event)
-    \item \texttt{rec\_target\_id} : ID de la cible recommandée
-    \item \texttt{rec\_score} : Score de pertinence (0-10)
-    \item \texttt{rec\_reason} : Justification textuelle de la recommandation
 \end{itemize}
 
 \section{Limitations et Contraintes}
@@ -195,7 +168,152 @@ ORDER BY u1.city, u1.username, u2.username;
 
 \section{Système de Recommandation}
 
-TODO : Implémentation de l'algorithme de recommandation basé sur les interactions et les tags.
+Le cœur de BigMatch repose sur ses algorithmes de recommandation qui utilisent des techniques de filtrage collaboratif et de matching basé sur le contenu. Notre système propose deux types de recommandations : les profils d'utilisateurs compatibles et les événements personnalisés.
+
+\subsection{Algorithme de Matching Utilisateurs}
+
+Notre premier algorithme calcule un score de compatibilité entre deux utilisateurs en combinant trois critères principaux : les intérêts communs (tags), la proximité géographique et la compatibilité d'âge.
+
+\subsubsection{Formule de Compatibilité}
+
+\begin{equation}
+Score_{compatibilité} = (Tags_{communs} \times 10) + Score_{géographique} + Score_{âge} + (Intérêts_{événements} \times 15)
+\end{equation}
+
+Où :
+\begin{itemize}
+    \item \textbf{Score géographique} : 30 points (même ville), 15 points (même pays), 0 point (international)
+    \item \textbf{Score d'âge} : 20 points (≤5 ans d'écart), 10 points (≤10 ans d'écart), 0 point (>10 ans)
+    \item \item \textbf{Score d'intérêts événements} : 15 points par événement d'intérêt commun
+    \item \textbf{Seuil de recommandation} : Score > 30 points
+\end{itemize}
+
+\begin{lstlisting}[language=SQL]
+WITH score_match AS (
+    SELECT 
+        u1.u_id as user1, 
+        u2.u_id as user2,
+        -- Score basé sur les tags communs
+        COUNT(CASE WHEN ut1.tag_id = ut2.tag_id THEN 1 END) * 10 as tag_score,
+        -- Score géographique
+        CASE 
+            WHEN u1.city = u2.city THEN 30
+            WHEN u1.country = u2.country THEN 15
+            ELSE 0
+        END as geo_score,
+        -- Score d'âge (compatible)
+        CASE 
+            WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 5 THEN 20
+            WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 10 THEN 10
+            ELSE 0
+        END as age_score,
+        COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 15 as interests_score
+    FROM users u1 
+    CROSS JOIN users u2
+    LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
+    LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
+    LEFT JOIN interests i1 ON u1.u_id = i1.u_id 
+    LEFT JOIN interests i2 ON u2.u_id = i2.u_id 
+    WHERE u1.u_id < u2.u_id  -- Éviter doublons
+      AND NOT EXISTS (SELECT 1 FROM user_matches WHERE u_id1 = u1.u_id AND u_id2 = u2.u_id)
+    GROUP BY u1.u_id, u2.u_id, u1.city, u2.city, u1.country, u2.country, u1.birthdate, u2.birthdate
+)
+SELECT user1, user2, 
+       (tag_score + geo_score + age_score + interests_score) as compatibilite
+FROM score_match
+WHERE (tag_score + geo_score + age_score + interests_score) > 45
+ORDER BY compatibilite DESC;
+\end{lstlisting}
+
+\subsubsection{Points Forts de l'Algorithme}
+
+\begin{itemize}
+    \item \textbf{Multi-critères} : Combine contenu, géographie, et intérêts
+    \item \textbf{Pondération équilibrée} : Évite la domination d'un seul facteur
+\end{itemize}
+
+\subsubsection{Limites Identifiées}
+
+\begin{itemize} 
+    \item \textbf{Problème du démarrage à froid} : Les nouveaux utilisateurs sans tags sont désavantagés car ils obtiennent un score biaisé vers le bas
+    \item \textbf{Biais de popularité} : Les utilisateurs avec beaucoup de tags sont sur-représentés
+\end{itemize}
+
+\subsection{Recommandations d'Événements}
+
+Le second algorithme suggère des événements personnalisés en analysant les préférences utilisateur et les caractéristiques des événements.
+
+\subsubsection{Formule de Recommandation}
+
+\begin{equation}
+Score_{recommandation} = (Intérêts_{communs} \times 15) + Score_{proximité} + Score_{social}
+\end{equation}
+
+Où :
+\begin{itemize}
+    \item \textbf{Score de proximité} : 25 points (même ville), 10 points (même pays)
+    \item \textbf{Score social} : Nombre d'amis participant × 5 points
+    \item \textbf{Seuil de recommandation} : Score > 20 points
+\end{itemize}
+
+\begin{lstlisting}[language=SQL]
+WITH user_event_recommendations AS (
+    SELECT 
+        u.u_id,
+        e.ev_id,
+        -- Score basé sur les tags utilisateur vs événement
+        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 15 as interest_score,
+        -- Score de proximité
+        CASE 
+            WHEN p.pl_city = u.city THEN 25
+            WHEN p.pl_country = u.country THEN 10
+            ELSE 0
+        END as proximity_score,
+        -- Score social (amis participants)
+        COUNT(DISTINCT CASE 
+            WHEN part.u_id IN (SELECT u_id2 FROM user_matches WHERE u_id1 = u.u_id) 
+            THEN part.u_id 
+        END) * 5 as social_score
+    FROM users u
+    CROSS JOIN events e
+    JOIN places p ON e.pl_id = p.pl_id
+    LEFT JOIN user_tags ut ON u.u_id = ut.u_id
+    LEFT JOIN event_tags et ON e.ev_id = et.ev_id
+    LEFT JOIN participations part ON e.ev_id = part.ev_id
+    WHERE NOT EXISTS (SELECT 1 FROM participations WHERE u_id = u.u_id AND ev_id = e.ev_id)
+      AND e.ev_start > CURRENT_DATE
+    GROUP BY u.u_id, e.ev_id, u.city, u.country, p.pl_city, p.pl_country
+)
+SELECT u_id, ev_id, (interest_score + proximity_score + social_score) as recommendation_score
+FROM user_event_recommendations
+WHERE recommendation_score > 20
+ORDER BY u_id, recommendation_score DESC;
+\end{lstlisting}
+
+\subsection{Techniques de Filtrage Collaboratif}
+
+Notre système implémente plusieurs techniques de recommandation :
+
+\subsubsection{Filtrage Basé sur le Contenu}
+\begin{itemize}
+    \item \textbf{Géolocalisation} : Favorise les rencontres réelles possibles
+    \item \textbf{Préférences démographiques} : Prise en compte de l'âge et de l'orientation
+\end{itemize}
+
+\subsubsection{Filtrage Collaboratif}
+\begin{itemize}
+    \item \textbf{Réseau social} : "Les amis de mes amis" pour les événements
+    \item \textbf{Similarité comportementale} : Utilisateurs aux patterns similaires
+    \item \textbf{Exclusions intelligentes} : Évite les doublons et les interactions passées négatives
+\end{itemize}
+
+\subsection{Perspectives d'Amélioration}
+
+\subsubsection{Améliorations Techniques}
+\begin{itemize}
+    \item \textbf{Temporalité} : Prise en compte des tendances et de la saisonnalité, implique de rajouter des champs ou des tables ect
+\end{itemize}
+
 
 \section{Conclusion}
 
