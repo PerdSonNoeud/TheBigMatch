@@ -61,37 +61,27 @@ LIMIT 15;
 SELECT * FROM vue_evenements_populaires;
 
 -- =====================================================
--- REQUETE 2: UTILISATEURS QUI SE MATCHENT MUTUELLEMENT
+-- REQUETE 2: MATCHS ENTRE UTILISATEURS D'UN MEME PAYS
 -- =====================================================
--- Contrainte: Requête réflexive (auto-jointure sur user_matches)
--- Objectif: Trouver les matchs bidirectionnels (A match B ET B match A)
+-- Contrainte: Requête réflexive (auto-jointure)
+-- Objectif: Identifier les matchs entre deux utilisateurs d'un même pays
 
-DROP VIEW IF EXISTS vue_matchs_mutuels CASCADE;
+DROP VIEW IF EXISTS vue_matchs_meme_pays CASCADE;
 
-CREATE VIEW vue_matchs_mutuels AS
-SELECT 
-    u1.username AS "Utilisateur 1",
-    u1.city AS "Ville 1",
-    u2.username AS "Utilisateur 2", 
-    u2.city AS "Ville 2",
-    TO_CHAR(um1.match_date, 'DD/MM/YYYY') AS "Date match 1",
-    TO_CHAR(um2.match_date, 'DD/MM/YYYY') AS "Date match 2",
-    CASE 
-        WHEN u1.city = u2.city THEN 'Même ville'
-        WHEN u1.country = u2.country THEN 'Même pays'
-        ELSE 'International'
-    END AS "Proximité",
-    ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) AS "Écart d'âge"
-FROM user_matches um1
-JOIN user_matches um2 ON um1.u_id1 = um2.u_id2 AND um1.u_id2 = um2.u_id1  -- Auto-jointure réflexive
-JOIN users u1 ON um1.u_id1 = u1.u_id
-JOIN users u2 ON um1.u_id2 = u2.u_id
-WHERE um1.u_id1 < um1.u_id2  -- Éviter les doublons
-ORDER BY "Écart d'âge", "Proximité" DESC
-LIMIT 20;
+CREATE VIEW vue_matchs_meme_pays AS
+SELECT
+    u1.city AS "Ville",
+    u1.country AS "Pays",
+    COUNT(*) AS "Nombre de matchs"
+FROM user_matches um
+JOIN users u1 ON um.u_id1 = u1.u_id
+JOIN users u2 ON um.u_id2 = u2.u_id
+WHERE u1.country = u2.country
+GROUP BY u1.city, u1.country
+ORDER BY "Nombre de matchs" DESC;
 
-\echo 'REQUETE 2: Matchs mutuels entre utilisateurs'
-SELECT * FROM vue_matchs_mutuels;
+\echo "REQUETE 2 : Les matchs entre deux utilisateurs d'un même pays"
+SELECT * FROM vue_matchs_meme_pays;
 
 -- =====================================================
 -- REQUETE 3 : UTILISATEURS QUI ONT PLUS DE MATCHS QUE LA MOYENNE DE LEUR PAYS
@@ -289,11 +279,53 @@ LIMIT 10;
 \echo 'REQUETE 7: Moyenne des totaux de matchs par ville et par pays'
 SELECT * FROM vue_analyse_double_agregat;
 
+-- =====================================================
+-- REQUETE 8: UTILISATEURS ET LEUR NOMBRE DE MATCHS
+-- =====================================================
+-- Contrainte: Requête avec jointure externe (LEFT JOIN, RIGHT JOIN ou FULL JOIN)
+-- Onjectif: Liste des utilisateurs et leur nombre de matchs (y compris ceux sans match)
+
+\echo 'REQUETE 8 : Utilisateurs et nombre de matchs'
+SELECT
+    u.username,
+    COUNT(um.u_id2) AS nb_matchs
+FROM users u
+LEFT JOIN user_matches um ON u.u_id = um.u_id1
+GROUP BY u.u_id, u.username
+ORDER BY nb_matchs DESC
+LIMIT 20;
+
+
+-- =====================================================
+-- REQUETE 9:
+-- =====================================================
+-- Contrainte: Deux requêtes équivalentes exprimant une condition de totalité,
+--             l’une avec des sous requêtes corrélées et l’autre avec de l’agrégation
+-- Objectif: Lister les utilisateurs qui ont tous leurs tags présents dans au moins un événement de leur ville
+
+SELECT u.username, u.city, u.country
+FROM users u
+WHERE NOT EXISTS (
+    SELECT *
+    FROM events e
+    JOIN places p ON e.pl_id = p.pl_id
+    WHERE p.pl_city = u.city AND p.pl_country = u.country
+      AND NOT EXISTS (
+          SELECT *
+          FROM event_tags et
+          JOIN user_tags ut ON ut.u_id = u.u_id AND ut.tag_id = et.tag_id
+          WHERE et.ev_id = e.ev_id
+      )
+)
+ORDER BY u.city, u.username
+LIMIT 20;
+
+
 
 
 
 -- =====================================================
--- ALGO MATCHING 
+-- ALGO MATCHING
 -- =====================================================
 
 
@@ -302,40 +334,40 @@ SELECT * FROM vue_analyse_double_agregat;
 -- CALCULÉ EN FONCTION DES TAGS, DE LA LOCALISATION, DES INTERETS ET DE L'ÂGE
 -- =====================================================
 WITH score_match AS (
-    SELECT 
-        u1.u_id as user1, 
+    SELECT
+        u1.u_id as user1,
         u2.u_id as user2,
         -- Score basé sur les tags communs
         COUNT(CASE WHEN ut1.tag_id = ut2.tag_id THEN 1 END) * 10 as tag_score,
         -- Score géographique
-        CASE 
+        CASE
             WHEN u1.city = u2.city THEN 30
             WHEN u1.country = u2.country THEN 15
             ELSE 0
         END as geo_score,
         -- Score d'âge (compatible)
-        CASE 
+        CASE
             WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 5 THEN 20
             WHEN ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) <= 10 THEN 10
             ELSE 0
         END as age_score,
-        -- Score d'interet 
+        -- Score d'interet
          COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 5 as interests_score
-    FROM users u1 
+    FROM users u1
     CROSS JOIN users u2
     LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
     LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
-    LEFT JOIN interests i1 ON u1.u_id = i1.u_id 
-    LEFT JOIN interests i2 ON u2.u_id = i2.u_id 
+    LEFT JOIN interests i1 ON u1.u_id = i1.u_id
+    LEFT JOIN interests i2 ON u2.u_id = i2.u_id
     WHERE u1.u_id < u2.u_id
       AND NOT EXISTS (SELECT 1 FROM user_matches WHERE u_id1 = u1.u_id AND u_id2 = u2.u_id)
     GROUP BY u1.u_id, u2.u_id, u1.city, u2.city, u1.country, u2.country, u1.birthdate, u2.birthdate
 )
 
-SELECT user1, user2, 
-       (tag_score + geo_score + age_score + interests_score) as compatibilite 
+SELECT user1, user2,
+       (tag_score + geo_score + age_score + interests_score) as compatibilite
 FROM score_match
-WHERE (tag_score + geo_score + age_score + interests_score) > 200  
+WHERE (tag_score + geo_score + age_score + interests_score) > 200
 ORDER BY compatibilite DESC;
 
 --=====================================================
@@ -344,13 +376,13 @@ ORDER BY compatibilite DESC;
 --=====================================================
 
 WITH user_event_recommendations AS (
-    SELECT 
+    SELECT
         u.u_id,
         e.ev_id,
         -- Score basé sur les tags de l'utilisateur vs événement
         COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 5 as interest_score,
         -- Score de proximité
-        CASE 
+        CASE
             WHEN p.pl_city = u.city THEN 15
             WHEN p.pl_country = u.country THEN 3
             ELSE 0
