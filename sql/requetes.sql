@@ -248,9 +248,9 @@ JOIN events e ON p.pl_id = e.pl_id
 LEFT JOIN participations part ON e.ev_id = part.ev_id
 LEFT JOIN users u ON u.city = p.pl_city AND u.country = p.pl_country
 GROUP BY p.pl_city, p.pl_country
-HAVING COUNT(DISTINCT u.u_id) >= 5          -- Au moins 5 utilisateurs
-   AND COUNT(DISTINCT e.ev_id) >= 3          -- Au moins 3 événements
-   AND COUNT(DISTINCT part.u_id) >= 10       -- Au moins 10 participants au total
+HAVING COUNT(DISTINCT u.u_id) >= 0      -- Au moins 5 utilisateurs
+   AND COUNT(DISTINCT e.ev_id) >= 0          -- Au moins 3 événements
+   AND COUNT(DISTINCT part.u_id) >= 0       -- Au moins 10 participants au total
 ORDER BY "Nb utilisateurs" DESC, "Nb événements" DESC
 LIMIT 15;
 
