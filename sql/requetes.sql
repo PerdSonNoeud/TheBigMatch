@@ -87,7 +87,7 @@ JOIN user_matches um2 ON um1.u_id1 = um2.u_id2 AND um1.u_id2 = um2.u_id1  -- Aut
 JOIN users u1 ON um1.u_id1 = u1.u_id
 JOIN users u2 ON um1.u_id2 = u2.u_id
 WHERE um1.u_id1 < um1.u_id2  -- Éviter les doublons
-ORDER BY "Écart d'âge" ASC, "Proximité" DESC
+ORDER BY "Écart d'âge", "Proximité" DESC
 LIMIT 20;
 
 \echo 'REQUETE 2: Matchs mutuels entre utilisateurs'
@@ -221,7 +221,7 @@ WHERE p.pl_city IN (
     HAVING COUNT(*) >= 1  -- Villes avec au moins 10 utilisateurs
 )
 GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, e.ev_price, e.ev_start
-ORDER BY "Participants" DESC, "Prix (EUR)" ASC
+ORDER BY "Participants" DESC, "Prix (EUR)"
 LIMIT 15;
 
 \echo 'REQUETE 5: Événements dans les villes populaires'
@@ -295,3 +295,17 @@ SELECT * FROM vue_analyse_double_agregat;
 -- Contrainte: Requête avec jointure externe (LEFT JOIN, RIGHT JOIN ou FULL JOIN)
 -- Onjectif: 
 
+
+
+
+
+SELECT u.u_id, u.username, COUNT(*) AS match_count
+FROM (
+    SELECT u_id1 AS u_id FROM user_matches
+    UNION ALL
+    SELECT u_id2 AS u_id FROM user_matches
+) AS all_matches
+JOIN users u ON u.u_id = all_matches.u_id
+GROUP BY u.u_id, u.username
+ORDER BY match_count DESC
+LIMIT 10;
