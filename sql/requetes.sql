@@ -204,7 +204,7 @@ DROP VIEW IF EXISTS vue_evenements_villes_populaires CASCADE;
 
 CREATE VIEW vue_evenements_villes_populaires AS
 SELECT 
-    e.ev_title AS "Événement",
+    e.ev_title AS "Evenement",
     p.pl_city AS "Ville",
     p.pl_country AS "Pays",
     e.ev_price AS "Prix (EUR)",
