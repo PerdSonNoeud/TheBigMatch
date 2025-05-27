@@ -61,50 +61,37 @@ LIMIT 15;
 SELECT * FROM vue_evenements_populaires;
 
 -- =====================================================
--- REQUETE 2: ANALYSE DES CONNEXIONS MUTUELLES ENTRE UTILISATEURS
+-- REQUETE 2: UTILISATEURS QUI SE MATCHENT MUTUELLEMENT
 -- =====================================================
--- Contrainte: Requete reflexive (auto-jointure sur users via interactions)
--- Objectif: Identifier les paires d'utilisateurs avec interactions reciproques
+-- Contrainte: Requête réflexive (auto-jointure sur user_matches)
+-- Objectif: Trouver les matchs bidirectionnels (A match B ET B match A)
 
-DROP VIEW IF EXISTS vue_connexions_mutuelles CASCADE;
+DROP VIEW IF EXISTS vue_matchs_mutuels CASCADE;
 
-CREATE VIEW vue_connexions_mutuelles AS
+CREATE VIEW vue_matchs_mutuels AS
 SELECT 
     u1.username AS "Utilisateur 1",
     u1.city AS "Ville 1",
-    u2.username AS "Utilisateur 2",
+    u2.username AS "Utilisateur 2", 
     u2.city AS "Ville 2",
-    COUNT(*) AS "Interactions mutuelles",
-    STRING_AGG(DISTINCT i1.int_type, ', ') AS "Types d'interactions",
+    TO_CHAR(um1.match_date, 'DD/MM/YYYY') AS "Date match 1",
+    TO_CHAR(um2.match_date, 'DD/MM/YYYY') AS "Date match 2",
     CASE 
-        WHEN u1.city = u2.city THEN 'M\u00eame ville'
-        WHEN u1.country = u2.country THEN 'M\u00eame pays'
+        WHEN u1.city = u2.city THEN 'Même ville'
+        WHEN u1.country = u2.country THEN 'Même pays'
         ELSE 'International'
-    END AS "Proximite geographique",
-    -- Score de compatibilite (ponderation selon la proximite)
-    ROUND(COUNT(*) * 
-        CASE 
-            WHEN u1.city = u2.city THEN 1.5
-            WHEN u1.country = u2.country THEN 1.2
-            ELSE 1.0
-        END, 2) AS "Score compatibilite"
-FROM users u1
-JOIN interactions i1 ON u1.u_id = i1.u_id_source
-JOIN interactions i2 ON i1.u_id_target = i2.u_id_source 
-    AND i1.u_id_source = i2.u_id_target
-JOIN users u2 ON i1.u_id_target = u2.u_id
-WHERE i1.int_cancelled IS NOT TRUE
-  AND i2.int_cancelled IS NOT TRUE
-  AND u1.u_id < u2.u_id -- evite les doublons (A-B = B-A)
-  AND EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u1.birthdate) >= :'age_minimum'
-  AND EXTRACT(YEAR FROM CURRENT_DATE) - EXTRACT(YEAR FROM u2.birthdate) >= :'age_minimum'
-GROUP BY u1.u_id, u1.username, u1.city, u1.country, u2.u_id, u2.username, u2.city, u2.country
-HAVING COUNT(*) >= 2
-ORDER BY "Score compatibilite" DESC, "Interactions mutuelles" DESC
-LIMIT 15;
+    END AS "Proximité",
+    ABS(EXTRACT(YEAR FROM u1.birthdate) - EXTRACT(YEAR FROM u2.birthdate)) AS "Écart d'âge"
+FROM user_matches um1
+JOIN user_matches um2 ON um1.u_id1 = um2.u_id2 AND um1.u_id2 = um2.u_id1  -- Auto-jointure réflexive
+JOIN users u1 ON um1.u_id1 = u1.u_id
+JOIN users u2 ON um1.u_id2 = u2.u_id
+WHERE um1.u_id1 < um1.u_id2  -- Éviter les doublons
+ORDER BY "Écart d'âge" ASC, "Proximité" DESC
+LIMIT 20;
 
-\echo 'REQUETE 2: Connexions mutuelles entre utilisateurs'
-SELECT * FROM vue_connexions_mutuelles;
+\echo 'REQUETE 2: Matchs mutuels entre utilisateurs'
+SELECT * FROM vue_matchs_mutuels;
 
 -- =====================================================
 -- REQUETE 3 : UTILISATEURS QUI ONT PLUS DE MATCHS QUE LA MOYENNE DE LEUR PAYS
