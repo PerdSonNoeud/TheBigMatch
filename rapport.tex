@@ -46,7 +46,7 @@ Licence 3 Informatique - Université Paris Cité}
 
 Ce rapport présente la conception et l'implémentation d'une base de données pour "BigMatch", une application de rencontres moderne qui utilise les données d'activité des utilisateurs sur les réseaux sociaux pour générer des recommandations personnalisées d'événements et de profils.
 
-L'objectif principal est de créer un système capable de stocker et traiter des informations complexes sur les utilisateurs, leurs interactions, leurs intérêts et leurs activités pour proposer des recommandations pertinentes basées sur des algorithmes de matching sophistiqués.
+L'objectif principal est de créer un système capable de stocker et traiter des informations complexes sur les utilisateurs, leurs interactions, leurs intérêts et leurs activités pour proposer des recommandations pertinentes basées sur des algorithmes de matching.
 
 \section{Modèle Entité-Relation}
 
@@ -75,7 +75,7 @@ Les relations principales incluent :
 
 \section{Schéma Relationnel}
 
-Le schéma relationnel de BigMatch est composé de 15 tables interconnectées qui gèrent les utilisateurs, les événements, les interactions sociales et le système de recommandation. Cette architecture permet une flexibilité maximale tout en maintenant l'intégrité référentielle.
+Le schéma relationnel de BigMatch est composé de 15 tables interconnectées qui gèrent les utilisateurs, les événements et les interactions sociales. Cette architecture permet une flexibilité maximale tout en maintenant l'intégrité référentielle.
 
 \subsection{Tables Principales}
 
@@ -114,7 +114,7 @@ CREATE TABLE events (
 );
 \end{lstlisting}
 
-\textbf{Relations} : Référence l'utilisateur créateur (u\_id) et le lieu (pl\_id). Le champ ev\_source permet de tracer l'origine des données (API externe, création manuelle).
+\textbf{Relations} : Référence l'utilisateur créateur (u\_id) et le lieu (pl\_id).
 
 \subsubsection{Table PLACES - Lieux d'Événements}
 Centralise les informations sur les lieux où se déroulent les événements.
@@ -168,8 +168,6 @@ CREATE TABLE descriptions (
 );
 \end{lstlisting}
 
-\textbf{Innovation} : Utilisation d'un tableau PostgreSQL (TEXT[]) pour les hobbies, permettant une recherche flexible et des requêtes de similarité avancées.
-
 \subsubsection{Table SUBSCRIPTIONS - Gestion des Abonnements}
 Gère les différents niveaux d'abonnement et leurs avantages.
 
@@ -185,7 +183,7 @@ CREATE TABLE subscriptions (
 );
 \end{lstlisting}
 
-\textbf{Métier} : Permet la monétisation avec des fonctionnalités premium (matchs illimités, boost de visibilité, filtres avancés).
+\textbf{Métier} : Permet la monétisation avec des fonctionnalités premium (matchs illimités, boost de visibilité, filtres avancés), table implémentée mais pas très utile dans nos requêtes mais pourrait l'être pour un projet plus ambicieux.
 
 \subsection{Tables d'Interactions Sociales}
 
@@ -218,7 +216,7 @@ CREATE TABLE interactions (
 );
 \end{lstlisting}
 
-\textbf{Analytics} : Permet d'analyser les patterns d'interaction (like, dislike, message, block) pour améliorer les algorithmes de recommandation.
+\textbf{Analytics} : Permet d'analyser les patterns d'interaction (like, dislike, message, block).
 
 \subsection{Tables d'Engagement Événementiel}
 
@@ -284,9 +282,7 @@ CREATE TABLE activities (
     act_content TEXT NOT NULL,
     act_url VARCHAR(255) NOT NULL
 );
-\end{lstlisting}
-
-\textbf{Big Data} : Prépare l'intégration de machine learning sur les données d'activité pour des recommandations prédictives.
+\end{lstlisting}    
 
 \subsection{Tables de Relations Many-to-Many}
 
@@ -327,7 +323,7 @@ CREATE TABLE place_tags (
 \begin{itemize}
     \item \textbf{Clés étrangères} : Toutes avec ON DELETE CASCADE pour maintenir la cohérence
     \item \textbf{Contraintes UNIQUE} : Sur username et email pour éviter les doublons
-    \item \textbf{Contraintes NOT NULL} : Sur les champs critiques métier
+    \item \textbf{Contraintes NOT NULL} : Sur les champs nécessaires.
 \end{itemize}
 
 \subsubsection{Optimisations Prévues}
@@ -335,15 +331,6 @@ CREATE TABLE place_tags (
     \item \textbf{Index composites} : Sur (city, country) pour les requêtes géographiques
     \item \textbf{Index temporels} : Sur les dates d'événements et d'activité
     \item \textbf{Index de recherche} : Sur les tags pour les algorithmes de matching
-\end{itemize}
-
-\section{Choix de Modélisation}
-
-\subsection{Flexibilité du Système de Tags}
-
-Le système de tags hiérarchique (catégorie/sous-catégorie) permet une classification flexible et évolutive des contenus. Cette approche facilite :
-\begin{itemize}
-    \item Le filtrage et la recherche
 \end{itemize}
 
 \section{Requêtes SQL Implémentées}
@@ -668,14 +655,14 @@ Le second algorithme suggère des événements personnalisés en analysant les p
 \subsubsection{Formule de Recommandation}
 
 \begin{equation}
-Score_{recommandation} = (Intérêts_{communs} \times 15) + Score_{proximité} + Score_{social}
+Score_{recommandation} = Score_{proximité} + Score_(Tag) * 15
 \end{equation}
 
 Où :
 \begin{itemize}
+    \item \textbf{Score d'intérêt} : 15 points par tag commun entre l'utilisateur et l'événement
     \item \textbf{Score de proximité} : 25 points (même ville), 10 points (même pays)
-    \item \textbf{Score social} : Nombre d'amis participant × 5 points
-    \item \textbf{Seuil de recommandation} : Score > 20 points
+    \item \textbf{Seuil de recommandation} : Score > 110 points
 \end{itemize}
 
 \begin{lstlisting}[language=SQL]
@@ -690,12 +677,7 @@ WITH user_event_recommendations AS (
             WHEN p.pl_city = u.city THEN 25
             WHEN p.pl_country = u.country THEN 10
             ELSE 0
-        END as proximity_score,
-        -- Score social (amis participants)
-        COUNT(DISTINCT CASE 
-            WHEN part.u_id IN (SELECT u_id2 FROM user_matches WHERE u_id1 = u.u_id) 
-            THEN part.u_id 
-        END) * 5 as social_score
+        END as proximity_score
     FROM users u
     CROSS JOIN events e
     JOIN places p ON e.pl_id = p.pl_id
@@ -722,13 +704,6 @@ Notre système implémente plusieurs techniques de recommandation :
     \item \textbf{Préférences démographiques} : Prise en compte de l'âge et de l'orientation
 \end{itemize}
 
-\subsubsection{Filtrage Collaboratif}
-\begin{itemize}
-    \item \textbf{Réseau social} : "Les amis de mes amis" pour les événements
-    \item \textbf{Similarité comportementale} : Utilisateurs aux patterns similaires
-    \item \textbf{Exclusions intelligentes} : Évite les doublons et les interactions passées négatives
-\end{itemize}
-
 \subsection{Perspectives d'Amélioration}
 
 \subsubsection{Améliorations Techniques}
@@ -738,5 +713,18 @@ Notre système implémente plusieurs techniques de recommandation :
 
 
 \section{Conclusion}
+
+
+Pour conclure, BigMatch a constitué un projet particulièrement enrichissant et formateur, tant dans la phase de conception du modèle conceptuel et du schéma relationnel que dans l'implémentation des requêtes SQL avancées et des algorithmes de recommandation.
+
+Ce projet nous a permis d'approfondir nos compétences en bases de données relationnelles en explorant des techniques SQL sophistiquées : sous-requêtes corrélées, fonctions de fenêtrage, jointures réflexives, et requêtes récursives. La conception du modèle entité-relation a également été l'occasion de réfléchir aux contraintes métier et aux choix d'optimisation pour une application moderne.
+
+L'architecture développée répond aux besoins fondamentaux d'une plateforme de rencontres contemporaine : gestion des profils utilisateurs, système de matching bidirectionnel, intégration des réseaux sociaux, et recommandations personnalisées d'événements. Le système de tags hiérarchique et les tables d'association offrent une flexibilité permettant une évolution future de la plateforme.
+
+Néanmoins, notre système présente des axes d'amélioration significatifs. Les algorithmes de recommandation pourraient être optimisés pour gérer le problème du démarrage à froid et intégrer des techniques de machine learning pour des prédictions plus précises. L'ajout de métriques temporelles et de scores de confiance pourrait également enrichir la qualité des recommandations.
+
+Malgré ces limitations, nous avons réussi à concevoir une architecture solide et extensible qui pose les bases d'une application de rencontres moderne, capable d'intégrer des données sociales hétérogènes et de proposer des recommandations personnalisées pertinentes.
+
+
 
 \end{document}

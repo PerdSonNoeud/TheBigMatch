@@ -35,7 +35,7 @@ WITH statistiques_events AS (
         ROUND((COUNT(DISTINCT part.u_id) * 100.0 / NULLIF(p.pl_capacity, 0)), 2) AS taux_remplissage_pct            -- % de remplissage
     FROM events e
     JOIN places p ON e.pl_id = p.pl_id
-    LEFT JOIN participations part ON e.ev_id = part.ev_id
+    LEFT JOIN participations part ON e.ev_id = part.ev_id -- Left join pour inclure les evenements sans participants
     LEFT JOIN interests i ON e.ev_id = i.ev_id
     LEFT JOIN users u ON part.u_id = u.u_id
     WHERE p.pl_country = :'pays_analyse'
@@ -633,7 +633,7 @@ WITH score_match AS (
         -- Score d'interet
          COUNT(CASE WHEN i1.ev_id = i2.ev_id THEN 1 END) * 5 as interests_score
     FROM users u1
-    CROSS JOIN users u2
+    CROSS JOIN users u2 -- Cross join pour comparer tous les utilisateurs entre eux
     LEFT JOIN user_tags ut1 ON u1.u_id = ut1.u_id
     LEFT JOIN user_tags ut2 ON u2.u_id = ut2.u_id
     LEFT JOIN interests i1 ON u1.u_id = i1.u_id
@@ -659,7 +659,7 @@ WITH user_event_recommendations AS (
         u.u_id,
         e.ev_id,
         -- Score basé sur les tags de l'utilisateur vs événement
-        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 5 as interest_score,
+        COUNT(CASE WHEN ut.tag_id = et.tag_id THEN 1 END) * 5 as interest_score, -- On regarde les tags de l'utilisateur et de l'événement
         -- Score de proximité
         CASE
             WHEN p.pl_city = u.city THEN 15
@@ -667,9 +667,9 @@ WITH user_event_recommendations AS (
             ELSE 0
         END as proximity_score
     FROM users u
-    CROSS JOIN events e
-    JOIN places p ON e.pl_id = p.pl_id
-    LEFT JOIN user_tags ut ON u.u_id = ut.u_id
+    CROSS JOIN events e -- Cross join pour comparer tous les événements avec tous les utilisateurs
+    JOIN places p ON e.pl_id = p.pl_id -- Smple join pour récupérer la ville et le pays de l'événement
+    LEFT JOIN user_tags ut ON u.u_id = ut.u_id -- Left join pour les tags de l'utilisateur
     LEFT JOIN event_tags et ON e.ev_id = et.ev_id
     LEFT JOIN participations part ON e.ev_id = part.ev_id
     WHERE u.u_id NOT IN (SELECT u_id FROM participations WHERE ev_id = e.ev_id)  -- Pas déjà inscrit
@@ -678,5 +678,5 @@ WITH user_event_recommendations AS (
 
 SELECT u_id, ev_id, (interest_score + proximity_score) as recommendation_score
 FROM user_event_recommendations
-WHERE (interest_score + proximity_score)  > 75
+WHERE (interest_score + proximity_score)  > 110
 ORDER BY u_id DESC;
