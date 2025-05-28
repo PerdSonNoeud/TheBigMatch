@@ -19,6 +19,9 @@ def generate_activities():
         act_date = datetime.now() - timedelta(days=random.randint(0, 30))  # Random date in the last 30 days
         act_content = f"{act_type} activity for user {u_id}."
         act_url = f"https://example.com/activities/{u_id}/{act_type.lower()}"
+        rd = random.randint(1, 100)
+        if rd <= 10:
+            act_url = "NULL"  # 10% chance to set rec_date to NULL
 
         activities.append([u_id, act_type, act_date.strftime('%Y-%m-%d %H:%M:%S'), act_content, act_url])
 

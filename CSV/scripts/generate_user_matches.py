@@ -45,6 +45,7 @@ def generate_user_matches(num_matches, num_users):
             assigned_matches.add((u_id1, u_id2))
             match_date = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
             matches.append([u_id1, u_id2, match_date])
+            matches.append([u_id2, u_id1, match_date])
 
     except Exception:
         for _ in range(num_matches):
@@ -73,7 +74,7 @@ def write_user_matches_to_csv(matches, filename):
 
 
 if __name__ == "__main__":
-    num_matches = 500  # Number of matches
+    num_matches = 800  # Number of matches
     num_users = 1000  # Number of users
     matches = generate_user_matches(num_matches, num_users)
     write_user_matches_to_csv(matches, '../output/user_matches.csv')

@@ -28,6 +28,9 @@ def generate_descriptions(num_descriptions):
 
         # Convert hobbies to PostgreSQL array format
         hobbies_str = "{" + ",".join(f'"{hobby}"' for hobby in hobbies) + "}"
+        rd = random.randint(1, 100)
+        if rd <= 10:
+            hobbies_str = "NULL"  # 10% chance to set hobbies to NULL
 
         descriptions.append([
             i,  # Use user ID
