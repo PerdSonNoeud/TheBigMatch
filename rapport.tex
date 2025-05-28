@@ -575,6 +575,237 @@ LIMIT 20;
 
 \textbf{Techniques utilisées} : CTE, fonction de fenêtrage RANK(), ORDER BY dans OVER.
 
+\subsection{Requête 9 : Condition de Totalité avec Sous-requêtes Corrélées}
+
+Cette requête illustre deux approches équivalentes pour exprimer une condition de totalité : trouver les utilisateurs ayant tous leurs tags présents dans les événements de leur ville.
+
+\subsubsection{Version avec Sous-requêtes Corrélées}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.username, u.city, u.country
+FROM users u
+WHERE NOT EXISTS (
+    SELECT *
+    FROM user_tags ut
+    WHERE ut.u_id = u.u_id
+      AND NOT EXISTS (
+          SELECT *
+          FROM events e
+          JOIN places p ON e.pl_id = p.pl_id
+          JOIN event_tags et ON et.ev_id = e.ev_id
+          WHERE p.pl_city = u.city
+            AND p.pl_country = u.country
+            AND et.tag_id = ut.tag_id
+      )
+)
+ORDER BY u.city, u.username;
+\end{lstlisting}
+
+\subsubsection{Version avec Agrégation}
+
+\begin{lstlisting}[language=SQL]
+SELECT u.username, u.city, u.country
+FROM users u
+JOIN (
+    SELECT ut.u_id, u.city, u.country,
+           COUNT(DISTINCT ut.tag_id) AS nb_tags,
+           COUNT(DISTINCT CASE WHEN et.tag_id IS NOT NULL THEN ut.tag_id END) AS nb_tags_trouves
+    FROM users u
+    JOIN user_tags ut ON u.u_id = ut.u_id
+    LEFT JOIN events e ON e.ev_id IN (
+        SELECT ev.ev_id FROM events ev
+        JOIN places p ON ev.pl_id = p.pl_id
+        WHERE p.pl_city = u.city AND p.pl_country = u.country
+    )
+    LEFT JOIN event_tags et ON et.ev_id = e.ev_id AND et.tag_id = ut.tag_id
+    GROUP BY ut.u_id, u.city, u.country
+) stats ON u.u_id = stats.u_id
+WHERE stats.nb_tags > 0 AND stats.nb_tags = stats.nb_tags_trouves
+ORDER BY u.city, u.username;
+\end{lstlisting}
+
+\textbf{Objectif} : Démontrer deux approches pour les conditions de totalité - logique négative vs agrégation.
+
+\textbf{Techniques utilisées} : Double négation (NOT EXISTS), sous-requêtes corrélées, agrégation conditionnelle.
+
+\subsection{Requête 10 : Gestion des Valeurs NULL}
+
+Cette requête compare le nombre d'intérêts et de participations par utilisateur en gérant explicitement les valeurs NULL.
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    u.username,
+    COALESCE(nb_interets, 0) AS nb_interets,
+    COALESCE(nb_participations, 0) AS nb_participations
+FROM users u
+LEFT JOIN (
+    SELECT i.u_id, COUNT(*) AS nb_interets
+    FROM interests i
+    GROUP BY i.u_id
+) interet ON u.u_id = interet.u_id
+LEFT JOIN (
+    SELECT p.u_id, COUNT(*) AS nb_participations
+    FROM participations p
+    GROUP BY p.u_id
+) participation ON u.u_id = participation.u_id
+WHERE COALESCE(nb_participations, 0) > COALESCE(nb_interets, 0)
+ORDER BY nb_participations DESC, nb_interets ASC
+LIMIT 20;
+\end{lstlisting}
+
+\textbf{Objectif} : Analyser l'engagement réel vs l'intérêt exprimé en gérant les cas sans données.
+
+\textbf{Techniques utilisées} : COALESCE pour traitement des NULL, sous-requêtes dans FROM, jointures externes.
+
+\subsection{Requête 11 : Requête Récursive - Réseau de Matchs}
+
+Cette requête utilise la récursivité pour explorer le réseau de connexions d'un utilisateur sur plusieurs niveaux.
+
+\begin{lstlisting}[language=SQL]
+WITH RECURSIVE reseau_matches AS (
+    -- Cas de base : matches directs
+    SELECT
+        um.u_id2 AS match_id,
+        1 AS niveau
+    FROM user_matches um
+    WHERE um.u_id1 = :id_depart
+
+    UNION
+
+    -- Cas récursif : matches des matches
+    SELECT
+        um.u_id2 AS match_id,
+        ra.niveau + 1 AS niveau
+    FROM user_matches um
+    JOIN reseau_matches ra ON um.u_id1 = ra.match_id
+    WHERE um.u_id2 != :id_depart  -- éviter les cycles directs
+      AND ra.niveau < 3           -- limiter à 3 niveaux
+)
+SELECT DISTINCT match_id, niveau
+FROM reseau_matches
+ORDER BY niveau, match_id;
+\end{lstlisting}
+
+\textbf{Objectif} : Explorer le réseau social étendu pour découvrir des connexions indirectes.
+
+\textbf{Techniques utilisées} : WITH RECURSIVE, prévention des cycles, limitation de profondeur.
+
+\subsection{Requête 12 : Analyses Démographiques et Comportementales}
+
+Ces requêtes offrent des insights sur les comportements et préférences des utilisateurs.
+
+\subsubsection{Événements Populaires chez les Jeunes}
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    e.ev_title AS "Événement",
+    p.pl_city AS "Ville",
+    COUNT(DISTINCT part.u_id) AS "Participants 18-25 ans"
+FROM events e
+JOIN places p ON e.pl_id = p.pl_id
+JOIN participations part ON e.ev_id = part.ev_id
+JOIN users u ON part.u_id = u.u_id
+WHERE EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 18 AND 25
+GROUP BY e.ev_id, e.ev_title, p.pl_city
+ORDER BY "Participants 18-25 ans" DESC
+LIMIT 15;
+\end{lstlisting}
+
+\subsubsection{Statistiques de Genre par Pays}
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    u.country AS "Pays",
+    ROUND(100.0 * SUM(CASE WHEN u.gender = 'male' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "% hommes",
+    ROUND(100.0 * SUM(CASE WHEN u.gender = 'female' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "% femmes",
+    ROUND(100.0 * SUM(CASE WHEN u.gender = 'non-binary' THEN 1 ELSE 0 END) / COUNT(*), 2) AS "% non-binaires"
+FROM users u
+GROUP BY u.country
+ORDER BY "Pays";
+\end{lstlisting}
+
+\subsubsection{Analyse des Attributs Physiques et Popularité}
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    'Cheveux: ' || d.hair_color AS "Attribut",
+    COUNT(i.int_id) AS "Likes reçus"
+FROM users u
+JOIN descriptions d ON u.u_id = d.u_id
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+GROUP BY d.hair_color
+
+UNION ALL
+
+SELECT
+    'Âge: ' ||
+    CASE
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 18 AND 24 THEN '18-24'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 25 AND 34 THEN '25-34'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 35 AND 44 THEN '35-44'
+        ELSE '45+'
+    END AS "Attribut",
+    COUNT(i.int_id) AS "Likes reçus"
+FROM users u
+JOIN descriptions d ON u.u_id = d.u_id
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+GROUP BY
+    CASE
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 18 AND 24 THEN '18-24'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 25 AND 34 THEN '25-34'
+        WHEN EXTRACT(YEAR FROM AGE(CURRENT_DATE, u.birthdate)) BETWEEN 35 AND 44 THEN '35-44'
+        ELSE '45+'
+    END
+
+ORDER BY "Likes reçus" DESC;
+\end{lstlisting}
+
+\textbf{Objectif} : Analyser les tendances démographiques et les facteurs d'attractivité.
+
+\textbf{Techniques utilisées} : Fonctions de dates (AGE, EXTRACT), expressions CASE complexes, UNION ALL.
+
+\subsection{Requête 13 : Analyses de Performance et Engagement}
+
+\subsubsection{Ratio Likes/Matchs par Utilisateur}
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    u.username AS "Utilisateur",
+    COUNT(i.int_id) AS "Likes reçus",
+    COUNT(DISTINCT um.u_id2) AS "Nombre de matchs",
+    ROUND(
+        CASE WHEN COUNT(DISTINCT um.u_id2) > 0
+            THEN (COUNT(i.int_id)::float / COUNT(DISTINCT um.u_id2))::numeric
+            ELSE 0
+        END, 2
+    ) AS "Ratio likes/match"
+FROM users u
+LEFT JOIN interactions i ON i.u_id_target = u.u_id AND i.int_type = 'like'
+LEFT JOIN user_matches um ON um.u_id1 = u.u_id
+GROUP BY u.u_id, u.username
+HAVING COUNT(DISTINCT um.u_id2) > 0
+ORDER BY "Ratio likes/match" DESC, "Likes reçus" DESC
+LIMIT 10;
+\end{lstlisting}
+
+\subsubsection{Comparaison Abonnements vs Matchs par Pays}
+
+\begin{lstlisting}[language=SQL]
+SELECT
+    u.country AS "Pays",
+    ROUND(100.0 * COUNT(DISTINCT s.u_id) / COUNT(*), 2) AS "% abonnés",
+    ROUND(100.0 * COUNT(DISTINCT um.u_id1) / COUNT(*), 2) AS "% avec match"
+FROM users u
+LEFT JOIN subscriptions s ON u.u_id = s.u_id
+LEFT JOIN user_matches um ON u.u_id = um.u_id1
+GROUP BY u.country
+ORDER BY "% abonnés" DESC, "% avec match" DESC, "Pays";
+\end{lstlisting}
+
+\textbf{Objectif} : Mesurer l'efficacité de la plateforme et la corrélation entre abonnements et succès.
+
+\textbf{Techniques utilisées} : Calculs de ratios, cast de types (::float), gestion des divisions par zéro.
+
 \section{Système de Recommandation}
 
 Le cœur de BigMatch repose sur ses algorithmes de recommandation qui utilisent des techniques de filtrage collaboratif et de matching basé sur le contenu. Notre système propose deux types de recommandations : les profils d'utilisateurs compatibles et les événements personnalisés.

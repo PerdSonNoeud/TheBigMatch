@@ -156,7 +156,7 @@ SELECT
     stats.nb_events AS "Événements créés",
     (stats.nb_interactions + stats.nb_events) AS "Score activité"
 FROM (
-    -- Sous-requête dans le FROM
+    -- Sous-requête dans le FROM, on regarde les utilisateurs et leurs interactions
     SELECT 
         u.username,
         u.city,
@@ -168,7 +168,7 @@ FROM (
     LEFT JOIN events e ON u.u_id = e.u_id
     GROUP BY u.u_id, u.username, u.city, u.birthdate
 ) AS stats
-WHERE stats.nb_interactions > 0 OR stats.nb_events > 0
+WHERE stats.nb_interactions > 2 OR stats.nb_events > 1
 ORDER BY "Score activité" DESC
 LIMIT 20;
 
@@ -197,7 +197,7 @@ WHERE p.pl_city IN (
     SELECT city 
     FROM users 
     GROUP BY city 
-    HAVING COUNT(*) >= 1  -- Villes avec au moins 10 utilisateurs
+    HAVING COUNT(*) >= 4  -- Villes avec au moins 4 utilisateurs
 )
 GROUP BY e.ev_id, e.ev_title, p.pl_city, p.pl_country, e.ev_price, e.ev_start
 ORDER BY "Participants" DESC, "Prix (EUR)"
@@ -225,9 +225,9 @@ JOIN events e ON p.pl_id = e.pl_id
 LEFT JOIN participations part ON e.ev_id = part.ev_id
 LEFT JOIN users u ON u.city = p.pl_city AND u.country = p.pl_country
 GROUP BY p.pl_city, p.pl_country
-HAVING COUNT(DISTINCT u.u_id) >= 0      -- Au moins 5 utilisateurs
-   AND COUNT(DISTINCT e.ev_id) >= 0          -- Au moins 3 événements
-   AND COUNT(DISTINCT part.u_id) >= 0       -- Au moins 10 participants au total
+HAVING COUNT(DISTINCT u.u_id) >= 3    -- Au moins 3 utilisateurs
+   AND COUNT(DISTINCT e.ev_id) >= 1       -- Au moins 1 événements
+   AND COUNT(DISTINCT part.u_id) >= 2      -- Au moins 2 participants au total
 ORDER BY "Nb utilisateurs" DESC, "Nb événements" DESC
 LIMIT 15;
 
